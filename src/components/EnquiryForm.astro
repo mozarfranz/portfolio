@@ -9,11 +9,11 @@ import { site } from '../data/site';
   <!-- spam trap: real people never see or tick this -->
   <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <fieldset class="platform">
-    <legend>Platform</legend>
+    <legend>What do you need?</legend>
     <div class="platform-options">
-      <label><input type="radio" name="platform" value="WordPress" checked /><span>WordPress</span></label>
-      <label><input type="radio" name="platform" value="Shopify" /><span>Shopify</span></label>
-      <label><input type="radio" name="platform" value="Not sure" /><span>Not sure</span></label>
+      <label><input type="radio" name="platform" value="New website" checked /><span>New website</span></label>
+      <label><input type="radio" name="platform" value="Shopify store" /><span>Shopify store</span></label>
+      <label><input type="radio" name="platform" value="Rebuild / care" /><span>Rebuild or care</span></label>
     </div>
   </fieldset>
 
@@ -30,7 +30,7 @@ import { site } from '../data/site';
   </div>
 
   <div class="field">
-    <label for="enq-msg">What do you need?</label>
+    <label for="enq-msg">Tell me about it</label>
     <textarea id="enq-msg" name="message" rows="3" required placeholder="A new store, a rebuild, a fix…"></textarea>
     <p class="error" data-error-for="enq-msg">A sentence or two about the project is enough.</p>
   </div>

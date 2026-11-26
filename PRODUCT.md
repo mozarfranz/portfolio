@@ -20,7 +20,7 @@ A personal portfolio that wins freelance web development work. Success = a quali
 
 ## Positioning
 
-A freelance web developer specialising in WordPress and Shopify, marketed under the developer's own name to a global client base. The specialism (these two platforms, not "any stack") is the core claim.
+Repositioned 2026-11-26 (user's choice): "Your website, handled." A done-for-you website service for small businesses: build, host and look after the site, with a fixed price, a 2–3 week turnaround and one person to contact. Revenue model is a fixed-price build plus a monthly care retainer. New sites are built on Astro (EmDash where clients edit content) and hosted on Cloudflare; Shopify remains the e-commerce offer; WordPress appears only as "rebuild your old site". Speed and the tech stack are supporting reasons, never the headline, because small business owners buy outcomes and no hassle. Four offers: New business website, Shopify store, Rebuild your old site, Monthly care plan. Proof: live client builds plus ongoing care of 16 US sites. No Astro/EmDash client builds exist yet; do not imply otherwise.
 
 ## Operating Context
 

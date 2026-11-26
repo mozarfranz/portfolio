@@ -16,33 +16,58 @@ import { site } from '../data/site';
 const [lead, ...rest] = listings;
 const hasPhoto = existsSync(new URL(`../../public${about.photo}`, import.meta.url));
 const stack = listings.slice(0, 3);
-const headline = 'WordPress and Shopify sites, built properly.';
+const headline = 'Your website, handled.';
 const hasSamples = listings.some((l) => l.sample);
 
 // Each marquee half repeats the list so it stays wider than very wide screens.
-const marqueeItems = ['WordPress', 'WooCommerce', 'Shopify', 'Custom themes', 'Rebuilds & migrations', 'Speed work', 'Ongoing care'];
+const marqueeItems = ['New websites', 'Shopify stores', 'Rebuilds & migrations', 'Hosting', 'Updates & backups', 'Security checks', 'Content changes', 'Ongoing care'];
 
-const platforms = [
+// graphic: animated scene shown at the top of the panel; icon is used otherwise.
+const offers = [
   {
-    name: 'WordPress',
-    brand: 'wordpress',
-    lede: 'Sites you can run yourself after launch.',
+    name: 'New business website',
+    icon: 'layout-template',
+    graphic: 'blocks',
+    lede: 'A professional site that brings in enquiries, built for you from start to finish.',
     items: [
-      'Custom themes built from your design or mine',
-      'WooCommerce shops added to existing sites',
-      'Block editor set up so you can edit pages',
-      'Moves off old themes and page builders',
+      'Designed around your business and your customers',
+      'Easy for you to edit, or I make the changes for you',
+      'Contact form, Google setup and analytics included',
+      'Fixed price, usually live in 2–3 weeks',
     ],
   },
   {
-    name: 'Shopify',
+    name: 'Shopify store',
     brand: 'shopify',
-    lede: 'Stores set up to sell from day one.',
+    graphic: 'checkout',
+    lede: 'An online store set up to sell from day one.',
     items: [
       'Theme set-up, customisation or a custom build',
       'Products, collections, payments and shipping',
       'Apps chosen and configured, not piled on',
-      'Store redesigns and speed work',
+      'Store redesigns for shops that already sell',
+    ],
+  },
+  {
+    name: 'Rebuild your old site',
+    icon: 'refresh-cw',
+    lede: 'Slow, dated or always breaking? I move it to something better.',
+    items: [
+      'Off old WordPress themes, page builders or Wix',
+      'Your pages and content carried across',
+      'Redirects set up so existing links keep working',
+      'Fewer plugins and moving parts to update or break',
+    ],
+  },
+  {
+    name: 'Monthly care plan',
+    icon: 'shield-check',
+    lede: 'Hosting, updates and fixes taken care of, every month.',
+    items: [
+      'Hosting, SSL certificate and backups',
+      'Updates and regular security checks',
+      'Small changes whenever you need them',
+      'One person to contact who knows your site',
     ],
   },
 ];
@@ -55,8 +80,8 @@ const steps = [
 ---
 
 <Base
-  title={`${site.name} | WordPress & Shopify Developer`}
-  description="Freelance web developer building WordPress sites and Shopify stores for businesses worldwide."
+  title={`${site.name} | Websites for small businesses, handled`}
+  description="I build, host and look after websites for small businesses. Fixed price, live in 2–3 weeks, and one person to call when anything needs changing."
 >
   <header class="top">
     <div class="wrap top-inner">
@@ -71,7 +96,7 @@ const steps = [
           <li><a href="#faq">FAQ</a></li>
         </ul>
       </nav>
-      <a class="btn btn-primary top-cta" href="#contact">Start a project</a>
+      <a class="btn btn-primary top-cta" href="#contact">Get a quote</a>
     </div>
   </header>
 
@@ -95,11 +120,12 @@ const steps = [
             }
           </h1>
           <p class="lede intro" style="--d:1">
-            I'm {site.name}, a freelance developer building and fixing sites for businesses worldwide.
+            I build, host and look after websites for small businesses. Fixed price, live in 2–3 weeks, and one
+            person to call when anything needs changing.
           </p>
           <div class="actions intro" style="--d:2">
             <a class="btn btn-primary btn-lg" href="#contact">
-              Start a project
+              Get a quote
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
                 <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" />
               </svg>
@@ -124,7 +150,7 @@ const steps = [
         </div>
       </div>
 
-      <div class="marquee" aria-label="Platforms and services">
+      <div class="marquee" aria-label="Services">
         <div class="marquee-track">
           {
             [0, 1].map((half) => (
@@ -177,11 +203,11 @@ const steps = [
         <div class="care" data-reveal data-spot>
           <div class="care-copy">
             <span class="care-icon"><Icon name="shield-check" size={22} stroke={1.5} /></span>
-            <h3>Care and security</h3>
+            <h3>Already looking after {careSites.length} business sites</h3>
             <p>
-              Routine security checks for {careSites.length} travel and property sites in the US: malware and spam
-              clean-ups, removing hidden admin access and backdoors, plugin hygiene and mobile fixes, with a backup
-              before every change.
+              I run regular checks and maintenance for {careSites.length} travel and property businesses in the US:
+              security checks, malware and spam clean-ups, updates and fixes, with a backup before every change. Your
+              site gets the same care.
             </p>
           </div>
           <ul class="care-list" aria-label="Sites looked after">
@@ -202,15 +228,21 @@ const steps = [
       <div class="band-dots grid-dots" aria-hidden="true"></div>
       <div class="wrap">
         <div class="section-head" data-reveal>
-          <h2 id="services-title">Two platforms, done properly</h2>
-          <p class="note">New builds, rebuilds, fixes and ongoing care.</p>
+          <h2 id="services-title">Everything your website needs</h2>
+          <p class="note">One person, fixed prices, agreed before any work starts.</p>
         </div>
         <div class="platforms" data-reveal data-spot>
           {
-            platforms.map((p) => (
+            offers.map((p) => (
               <div class="platform">
-                {p.name === 'WordPress' ? <BlocksGraphic /> : <CheckoutGraphic />}
-                <h3 class="platform-title"><span class="brand-tile"><Icon set="brand" name={p.brand} size={20} /></span>{p.name}</h3>
+                {p.graphic === 'blocks' && <BlocksGraphic />}
+                {p.graphic === 'checkout' && <CheckoutGraphic />}
+                <h3 class="platform-title">
+                  <span class="brand-tile">
+                    {p.brand ? <Icon set="brand" name={p.brand} size={20} /> : <Icon name={p.icon} size={20} stroke={1.6} />}
+                  </span>
+                  {p.name}
+                </h3>
                 <p class="platform-lede">{p.lede}</p>
                 <ul>
                   {p.items.map((item) => (
@@ -945,6 +977,8 @@ const steps = [
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     overflow: hidden;
@@ -953,10 +987,6 @@ const steps = [
   .platform {
     padding: clamp(1.5rem, 3vw, 2.5rem);
     background: var(--bg);
-  }
-
-  .platform + .platform {
-    border-left: 1px solid var(--line);
   }
 
   .platform h3 {
@@ -2055,11 +2085,11 @@ const steps = [
   .platform li:nth-child(3) svg path { transition-delay: 540ms; }
   .platform li:nth-child(4) svg path { transition-delay: 660ms; }
 
-  .platform + .platform {
+  .platform {
     position: relative;
   }
 
-  .platform + .platform::before {
+  .platform:nth-child(even)::before {
     content: '';
     position: absolute;
     left: -1px;
@@ -2070,7 +2100,7 @@ const steps = [
     opacity: 0;
   }
 
-  .platforms.in .platform + .platform::before {
+  .platforms.in .platform:nth-child(even)::before {
     animation: divider-run 2200ms var(--ease-out) 400ms both;
   }
 
@@ -2214,7 +2244,7 @@ const steps = [
     .word,
     .steps li::before,
     .portrait.in .portrait-frame::after,
-    .platforms.in .platform + .platform::before,
+    .platforms.in .platform:nth-child(even)::before,
     :global(.js) .about-copy.in .toolkit li,
     .work-slot :global(.shot) > :global(*) {
       animation: none;
@@ -2355,10 +2385,6 @@ const steps = [
       grid-template-columns: 1fr;
     }
 
-    .platform + .platform {
-      border-left: 0;
-      border-top: 1px solid var(--line);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

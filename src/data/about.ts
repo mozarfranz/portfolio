@@ -4,7 +4,7 @@ export const about = {
   /** Cut-out portrait with a transparent background (WebP with alpha). */
   photo: '/about/me.webp',
   intro: [
-    "I'm a freelance web developer who works only on WordPress and Shopify. Keeping to two platforms means I know them properly: how they're built, where they break, and how to make them fast and easy to run.",
+    "I build websites for small businesses and then look after them, so you don't have to think about hosting, updates or fixes. New sites are built on modern tools that load fast and have less to break, and online stores run on Shopify.",
     'You deal with me directly from the first email to launch and after. No account managers, no hand-offs to someone you have never spoken to.',
     "I build sites as part of an agency team and take on my own freelance clients, so I'm used to working from a design, a deadline and a round of feedback, and to looking after sites long after launch.",
   ],
@@ -15,16 +15,16 @@ export const about = {
   ],
   /** brand = Simple Icons slug; tools without a brand mark show a code icon. */
   toolkit: [
+    { name: 'Astro', brand: 'astro' },
+    { name: 'Cloudflare', brand: 'cloudflare' },
+    { name: 'Shopify', brand: 'shopify' },
     { name: 'WordPress', brand: 'wordpress' },
     { name: 'WooCommerce', brand: 'woocommerce' },
-    { name: 'Shopify', brand: 'shopify' },
     { name: 'Elementor', brand: 'elementor' },
-    { name: 'Divi' },
-    { name: 'Liquid' },
-    { name: 'PHP', brand: 'php' },
+    { name: 'Next.js', brand: 'nextdotjs' },
     { name: 'JavaScript', brand: 'javascript' },
     { name: 'HTML & CSS', brand: 'html5' },
-    { name: 'Next.js', brand: 'nextdotjs' },
+    { name: 'Liquid' },
   ],
 };
 
@@ -40,14 +40,14 @@ export const approach = [
     detail: 'Pages, products and content are set up so you can change them yourself without breaking the layout.',
   },
   {
-    title: 'Speed is part of the build',
+    title: 'Fast and secure by default',
     icon: 'gauge',
-    detail: 'Images, scripts and apps are kept lean from the start rather than patched later.',
+    detail: 'Built lean from the start, so pages load quickly and there is less to go wrong.',
   },
   {
-    title: 'Clear quotes',
+    title: 'Fixed price',
     icon: 'file-check-2',
-    detail: 'You know what is included before any work starts, and anything extra is agreed first.',
+    detail: 'You know the full price before any work starts, and anything extra is agreed first.',
   },
   {
     title: 'You own everything',
@@ -67,19 +67,23 @@ export const faqs = [
     a: 'Yes. I work remotely with clients anywhere. We keep in touch by email and calls at times that suit both time zones.',
   },
   {
-    q: 'WordPress or Shopify: which one do I need?',
-    a: "If selling products is the main job, Shopify is usually the better fit. If the site is mostly content, services or bookings, WordPress usually is. If you're not sure, pick \"Not sure\" on the form and I'll recommend one.",
-  },
-  {
-    q: 'Can you fix or improve a site someone else built?',
-    a: 'Yes. Rebuilds, speed work, broken layouts and moving off old themes or page builders are a big part of what I do.',
-  },
-  {
-    q: 'Will I be able to update the site myself?',
-    a: "That's the aim of every build. You'll be able to edit pages, products and posts, and I'll show you how before handing over.",
+    q: 'What do I need to do?',
+    a: 'Send me your logo, photos and the details of your business. I handle the rest: design, build, hosting and launch, and you approve everything before it goes live.',
   },
   {
     q: 'How does pricing work?',
-    a: 'Every project is quoted after we talk through what you need. Send the form with a rough idea and I will reply with questions or a quote.',
+    a: 'Every website is a fixed price, quoted after a short chat about what you need, so there are no surprises. The care plan is a simple monthly fee. Send the form with a rough idea and I will reply with a quote.',
+  },
+  {
+    q: "What's included in the care plan?",
+    a: 'Hosting, your SSL certificate, backups, updates and regular security checks, plus small changes when you need them. If something breaks, you tell me and I fix it.',
+  },
+  {
+    q: 'Can you replace my old website?',
+    a: 'Yes. I move sites off old WordPress themes, page builders and Wix, carry your pages and content across, and set up redirects so existing links keep working.',
+  },
+  {
+    q: 'Will I be able to update the site myself?',
+    a: "If you want to, yes: you'll be able to edit pages and posts, and I'll show you how. If you'd rather not, send me the change and I'll make it for you.",
   },
 ];
