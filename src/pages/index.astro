@@ -4,19 +4,46 @@ import EnquiryForm from '../components/EnquiryForm.astro';
 import Icon from '../components/Icon.astro';
 import BlocksGraphic from '../components/graphics/BlocksGraphic.astro';
 import CheckoutGraphic from '../components/graphics/CheckoutGraphic.astro';
+import MigrateGraphic from '../components/graphics/MigrateGraphic.astro';
+import CareGraphic from '../components/graphics/CareGraphic.astro';
 import ChatGraphic from '../components/graphics/ChatGraphic.astro';
 import Logo from '../components/Logo.astro';
 import SamplePreview from '../components/SamplePreview.astro';
-import WorkCard from '../components/WorkCard.astro';
 import { existsSync } from 'node:fs';
-import { about, approach, faqs } from '../data/about';
+import { about, alerts, approach, careMonth, careStatus, faqs, stats, usps } from '../data/about';
+import AlertItem from '../components/AlertItem.astro';
+
+/** How many alerts the Problem feed shows at once. */
+const FEED_SIZE = 5;
 import { careSites, listings, moreProjects } from '../data/listings';
 import { site } from '../data/site';
 
-const [lead, ...rest] = listings;
+const brandIcon = { Shopify: 'shopify', WordPress: 'wordpress', 'Next.js': 'nextdotjs' } as const;
+const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 const hasPhoto = existsSync(new URL(`../../public${about.photo}`, import.meta.url));
 const stack = listings.slice(0, 3);
-const headline = 'Your website, handled.';
+// Hero question: the first line stays put, the second cycles through the usual pains.
+const headline = 'Tired of your website';
+const pains = ['breaking?', 'being slow?', 'always updating?', 'losing customers?'];
+// Background icons in the hero: name, position (% of hero), size, tilt; m = also on phones.
+// Kept to the sides and corners so they never sit behind the headline.
+const heroIcons = [
+  { n: 'zap', x: 9, y: 14, s: 34, r: -12, m: true },
+  { n: 'code-xml', x: 20, y: 34, s: 28, r: 8 },
+  { n: 'gauge', x: 6, y: 50, s: 38, r: -6 },
+  { n: 'shield-check', x: 17, y: 62, s: 26, r: 10 },
+  { n: 'cloud', x: 27, y: 9, s: 30, r: 4 },
+  { n: 'braces', x: 3, y: 30, s: 24, r: 14 },
+  { n: 'rocket', x: 88, y: 12, s: 34, r: 12, m: true },
+  { n: 'globe', x: 78, y: 30, s: 28, r: -8 },
+  { n: 'lock', x: 92, y: 44, s: 26, r: 6 },
+  { n: 'terminal', x: 81, y: 58, s: 30, r: -10 },
+  { n: 'sparkles', x: 70, y: 8, s: 24, r: 0 },
+  { n: 'smartphone', x: 95, y: 26, s: 26, r: -14 },
+  { n: 'database', x: 12, y: 78, s: 24, r: -4 },
+  { n: 'mouse-pointer-2', x: 87, y: 74, s: 24, r: 8 },
+];
+const heroPoints = ['Fixed price', 'Live in 2–3 weeks', 'Looked after every month'];
 const hasSamples = listings.some((l) => l.sample);
 
 // Each marquee half repeats the list so it stays wider than very wide screens.
@@ -51,6 +78,7 @@ const offers = [
   {
     name: 'Rebuild your old site',
     icon: 'refresh-cw',
+    graphic: 'migrate',
     lede: 'Slow, dated or always breaking? I move it to something better.',
     items: [
       'Off old WordPress themes, page builders or Wix',
@@ -62,6 +90,7 @@ const offers = [
   {
     name: 'Monthly care plan',
     icon: 'shield-check',
+    graphic: 'care',
     lede: 'Hosting, updates and fixes taken care of, every month.',
     items: [
       'Hosting, SSL certificate and backups',
@@ -70,6 +99,28 @@ const offers = [
       'One person to contact who knows your site',
     ],
   },
+];
+
+// 3D icon tiles: colour theme (c) and looping animation (a, see .t3d-a0…a6) per item.
+const uspLook = [
+  { c: 'mint', a: 0 }, // fixed price: stamp
+  { c: 'blue', a: 1 }, // live in 2–3 weeks: rocket launch
+  { c: 'violet', a: 2 }, // one person: chat pop
+  { c: 'amber', a: 3 }, // looked after: shield pulse
+];
+const offerLook = [
+  { c: 'cyan', a: 4 }, // new website: flip
+  { c: 'mint', a: 2 }, // Shopify: pop
+  { c: 'amber', a: 6 }, // rebuild: spin
+  { c: 'violet', a: 3 }, // care plan: pulse
+];
+const approachLook = [
+  { c: 'violet', a: 2 }, // talk to the developer
+  { c: 'cyan', a: 5 }, // built to be edited
+  { c: 'blue', a: 4 }, // fast and secure
+  { c: 'mint', a: 0 }, // fixed price
+  { c: 'amber', a: 5 }, // you own everything
+  { c: 'coral', a: 6 }, // help after launch
 ];
 
 const steps = [
@@ -101,29 +152,49 @@ const steps = [
   </header>
 
   <main>
-    <div class="spine" aria-hidden="true"><span></span><span></span><span></span></div>
-
     <section class="hero">
       <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
       <div class="hero-grid grid-squares" aria-hidden="true"></div>
+      <!-- faint related icons scattered around the edges, drifting slowly -->
+      <div class="hero-icons" aria-hidden="true">
+        {
+          heroIcons.map((h, i) => (
+            <span
+              class:list={['hero-icon', { 'hero-icon-mobile': h.m }]}
+              style={`left:${h.x}%;top:${h.y}%;--r:${h.r}deg;--dur:${7 + (i % 5) * 1.6}s;--delay:${-i * 1.3}s;--z:${[18, 34, 52][i % 3]}`}
+            >
+              <Icon name={h.n} size={h.s} stroke={1.5} />
+            </span>
+          ))
+        }
+      </div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <h1 class="headline">
-            {
-              headline.split(' ').map((word, i) => (
-                <>
-                  <span class="word-mask">
-                    <span class="word" style={`--w:${i}`}>{word}</span>
-                  </span>{' '}
-                </>
-              ))
-            }
-          </h1>
-          <p class="lede intro" style="--d:1">
-            I build, host and look after websites for small businesses. Fixed price, live in 2–3 weeks, and one
-            person to call when anything needs changing.
+          <p class="hero-pill intro" style="--d:0">
+            <span class="live-dot" aria-hidden="true"></span>Your website, handled.
           </p>
-          <div class="actions intro" style="--d:2">
+          <h1 class="headline">
+            <span class="visually-hidden">{headline} {pains[0]}</span>
+            <span class="headline-line" aria-hidden="true">
+              {
+                headline.split(' ').map((word, i) => (
+                  <>
+                    <span class="word-mask">
+                      <span class="word" style={`--w:${i}`}>{word}</span>
+                    </span>{' '}
+                  </>
+                ))
+              }
+            </span>
+            <span class="pain-rotator" aria-hidden="true" data-pains>
+              {pains.map((p, i) => <span class:list={['pain', { 'is-on': i === 0 }]}>{p}</span>)}
+            </span>
+          </h1>
+          <p class="lede intro" style="--d:2">
+            I build, host and look after websites for small businesses, so you never have to think about updates,
+            plugins or fixes again. One person, start to finish.
+          </p>
+          <div class="actions intro" style="--d:3">
             <a class="btn btn-primary btn-lg" href="#contact">
               Get a quote
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
@@ -132,8 +203,19 @@ const steps = [
             </a>
             <a class="btn btn-ghost btn-lg" href="#work">See the work</a>
           </div>
+          <ul class="hero-points intro" style="--d:4">
+            {
+              heroPoints.map((p) => (
+                <li>
+                  <Icon name="check" size={14} stroke={2.4} />
+                  {p}
+                </li>
+              ))
+            }
+          </ul>
         </div>
 
+        <div class="stack-frame">
         <div class="stack" aria-hidden="true" data-stack>
           <div class="stack-glow"></div>
           {
@@ -147,6 +229,7 @@ const steps = [
               </div>
             ))
           }
+        </div>
         </div>
       </div>
 
@@ -165,25 +248,184 @@ const steps = [
       </div>
     </section>
 
+    <section class="problem" id="problem" aria-labelledby="problem-title">
+      <div class="wrap problem-inner">
+        <div class="problem-copy" data-reveal>
+          <h2 id="problem-title">Sound familiar?</h2>
+          <p class="problem-lede">
+            Updates, renewals, warnings, and a customer telling you the form doesn't work. If your site runs on
+            WordPress or a page builder, running it can feel like a second job.
+          </p>
+          <a class="problem-badge" href="#solution">
+            This isn't how a website is supposed to work.
+            <Icon name="arrow-down" size={15} stroke={2.2} />
+          </a>
+        </div>
+        <div class="alert-panel" data-reveal>
+        <!-- inbox header: the bell rings and the badge ticks up with every new alert -->
+        <div class="alert-head" aria-hidden="true">
+          <span class="bell" data-bell>
+            <Icon name="bell" size={20} stroke={1.8} />
+            <span class="bell-badge" data-alert-count>{FEED_SIZE}</span>
+          </span>
+          <span class="alert-head-text">
+            <strong>Notifications</strong>
+            <span><span class="alert-dot"></span><span data-alert-count>{FEED_SIZE}</span> unread and counting</span>
+          </span>
+          <span class="alert-head-action">Mark all as read</span>
+        </div>
+        <div class="alert-feed">
+          <ul class="alerts" data-reveal data-alerts aria-label="Example alerts a typical site owner gets">
+            {
+              alerts
+                .slice(0, FEED_SIZE)
+                .reverse()
+                .map((a, i) => <AlertItem alert={a} index={i} />)
+            }
+          </ul>
+          <template data-alert-pool>
+            {alerts.map((a) => <AlertItem alert={a} />)}
+          </template>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="solution band-raised" id="solution" aria-labelledby="solution-title">
+      <div class="band-dots grid-dots" aria-hidden="true"></div>
+      <div class="wrap solution-inner">
+        <div class="solution-copy" data-reveal>
+          <h2 id="solution-title">This is what "handled" looks like.</h2>
+          <p class="solution-lede">
+            Your site is built on modern tools with far fewer moving parts, then I look after it every month. No
+            update notices, no plugin renewals, no surprises. Here's a typical month.
+          </p>
+          <ul class="solution-points">
+            <li><Icon name="check" size={15} stroke={2.4} />One fixed price to build it</li>
+            <li><Icon name="check" size={15} stroke={2.4} />One simple monthly fee to look after it</li>
+            <li><Icon name="check" size={15} stroke={2.4} />One person to message when you need a change</li>
+          </ul>
+          <div class="solution-cta">
+            <a class="btn btn-primary btn-lg" href="#contact">
+              Get a quote
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#services">See what's included</a>
+          </div>
+        </div>
+
+        <div class="care-card" data-reveal data-spot>
+          <div class="care-card-top">
+            <span class="care-site"><span class="live-dot" aria-hidden="true"></span>yourbusiness.com</span>
+            <span class="care-plan">Care plan · Active</span>
+          </div>
+          <dl class="care-status">
+            {
+              careStatus.map((s) => (
+                <div>
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <ol class="care-month" aria-label="An example month on the care plan">
+            {
+              careMonth.map((m, i) => (
+                <li class:list={{ you: m.you }} style={`--i:${i}`}>
+                  <span class="cm-node" aria-hidden="true"><Icon name={m.icon} size={15} stroke={1.8} /></span>
+                  <span class="cm-when">{m.when}</span>
+                  <strong>{m.title}</strong>
+                  <span class="cm-detail">{m.detail}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="care-foot">Example month, for illustration</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="usp-strip" aria-label="What you get">
+      <div class="wrap">
+        <ul class="usp-list">
+          {
+            usps.map((u, i) => (
+              <li data-reveal style={`--d:${i}`}>
+                <span class:list={['t3d', 'usp-icon', `t3d-${uspLook[i].c}`, `t3d-a${uspLook[i].a}`]} aria-hidden="true">
+                  <span class="t3d-cube">
+                    <span class="t3d-glyph"><Icon name={u.icon} size={22} stroke={1.7} /></span>
+                  </span>
+                  <span class="t3d-floor"></span>
+                </span>
+                <span class="usp-text">
+                  <strong>{u.title}</strong>
+                  <span>{u.detail}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
     <section class="work-section" id="work" aria-labelledby="work-title">
       <div class="wrap">
-        <div class="section-head" data-reveal>
+        <div class="section-head is-split" data-reveal>
           <h2 id="work-title">Selected work</h2>
-          <p class="note">{hasSamples ? 'Sample projects shown. Real client sites go here.' : 'Live sites, freelance and agency. Agency projects are marked.'}</p>
+          <div class="head-side">
+            <p class="head-stat"><strong>{stats.built}</strong> websites built</p>
+            <p class="note">{hasSamples ? 'Sample projects shown. Real client sites go here.' : 'Live sites, freelance and agency. Agency projects are marked.'}</p>
+          </div>
         </div>
-        <div class="work-grid">
-          <div data-reveal class="work-slot large-slot"><WorkCard listing={lead} large /></div>
-          {rest.map((l, i) => <div data-reveal class="work-slot" style={`--d:${i % 2}`}><WorkCard listing={l} /></div>)}
-        </div>
+
+        <!-- Bento: one big tile and four smaller ones. Details sit over each screenshot. -->
+        <ul class="bento">
+          {
+            listings.map((l, i) => (
+              <li class:list={['tile', `tile-${i}`]} data-reveal style={`--d:${i}`}>
+                <a href={l.url} target="_blank" rel="noopener" style={`--g:${l.swatch.ground}`} data-spot>
+                  <img
+                    src={l.image}
+                    alt={`Homepage of ${l.name}`}
+                    width="1280"
+                    height="800"
+                    loading={i === 0 ? undefined : 'lazy'}
+                    decoding="async"
+                  />
+                  <span class="tile-info">
+                    <span class="tile-tags">
+                      <span class="tile-tag">
+                        <Icon set="brand" name={brandIcon[l.platform]} size={12} />
+                        {l.stack ? `${l.platform} · ${l.stack}` : l.platform}
+                      </span>
+                      <span class:list={['tile-tag', 'tile-via', { agency: l.via === 'Agency' }]}>
+                        {l.via === 'Agency' ? 'Via agency' : 'Freelance'}
+                      </span>
+                    </span>
+                    <span class="tile-name">
+                      {l.name}
+                      <Icon name="arrow-up-right" size={18} />
+                    </span>
+                    <span class="tile-type">{l.type}</span>
+                    {i === 0 && <span class="tile-scope">{l.scope}</span>}
+                  </span>
+                  <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
 
         <div class="work-extra">
         <div class="more" data-reveal>
-          <h3 class="more-title">More projects</h3>
-          <ul class="more-list">
+          <h3 class="more-title">More projects <span>Hover to preview</span></h3>
+          <ul class="more-list" data-peek-list>
             {
               moreProjects.map((p) => (
                 <li>
-                  <a href={p.url} target="_blank" rel="noopener">
+                  <a href={p.url} target="_blank" rel="noopener" data-peek={p.image}>
                     <span class="more-name">
                       {p.name}
                       {p.via === 'Agency' && <span class="more-tag">Via agency</span>}
@@ -198,16 +440,20 @@ const steps = [
               ))
             }
           </ul>
+          <!-- screenshot that follows the cursor over the list -->
+          <div class="peek" aria-hidden="true" data-peek-card>
+            <img alt="" width="1280" height="800" />
+          </div>
         </div>
 
         <div class="care" data-reveal data-spot>
           <div class="care-copy">
             <span class="care-icon"><Icon name="shield-check" size={22} stroke={1.5} /></span>
-            <h3>Already looking after {careSites.length} business sites</h3>
+            <h3>Already looking after {stats.managed} websites</h3>
             <p>
-              I run regular checks and maintenance for {careSites.length} travel and property businesses in the US:
-              security checks, malware and spam clean-ups, updates and fixes, with a backup before every change. Your
-              site gets the same care.
+              I run regular checks and maintenance for business sites, including these travel and property businesses
+              in the US: security checks, malware and spam clean-ups, updates and fixes, with a backup before every
+              change. Your site gets the same care.
             </p>
           </div>
           <ul class="care-list" aria-label="Sites looked after">
@@ -227,19 +473,27 @@ const steps = [
     <section class="services band-raised" id="services" aria-labelledby="services-title">
       <div class="band-dots grid-dots" aria-hidden="true"></div>
       <div class="wrap">
-        <div class="section-head" data-reveal>
+        <div class="section-head is-center" data-reveal>
+          <span class="eyebrow">Services</span>
           <h2 id="services-title">Everything your website needs</h2>
           <p class="note">One person, fixed prices, agreed before any work starts.</p>
         </div>
-        <div class="platforms" data-reveal data-spot>
+        <div class="platforms" data-reveal>
           {
-            offers.map((p) => (
-              <div class="platform">
+            offers.map((p, i) => (
+              <div class="platform" style={`--d:${i}`} data-spot>
                 {p.graphic === 'blocks' && <BlocksGraphic />}
                 {p.graphic === 'checkout' && <CheckoutGraphic />}
+                {p.graphic === 'migrate' && <MigrateGraphic />}
+                {p.graphic === 'care' && <CareGraphic />}
                 <h3 class="platform-title">
-                  <span class="brand-tile">
-                    {p.brand ? <Icon set="brand" name={p.brand} size={20} /> : <Icon name={p.icon} size={20} stroke={1.6} />}
+                  <span class:list={['t3d', 'brand-3d', `t3d-${offerLook[i].c}`, `t3d-a${offerLook[i].a}`]} aria-hidden="true">
+                    <span class="t3d-cube">
+                      <span class="t3d-glyph">
+                        {p.brand ? <Icon set="brand" name={p.brand} size={19} /> : <Icon name={p.icon} size={19} stroke={1.8} />}
+                      </span>
+                    </span>
+                    <span class="t3d-floor"></span>
                   </span>
                   {p.name}
                 </h3>
@@ -308,41 +562,46 @@ const steps = [
           <div class="about-text">
             {about.intro.map((p) => <p>{p}</p>)}
           </div>
-          <dl class="about-facts">
-            {
-              about.facts.map((f) => (
-                <div>
-                  <dt><Icon name={f.icon} size={15} />{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))
-            }
-          </dl>
-          <ul class="toolkit" aria-label="Toolkit">
-            {
-              about.toolkit.map((t) => (
-                <li>
-                  {t.brand ? <Icon set="brand" name={t.brand} size={14} /> : <Icon name="code-xml" size={14} />}
-                  {t.name}
-                </li>
-              ))
-            }
+          <!-- three big numbers instead of a facts table -->
+          <ul class="about-stats">
+            <li><strong>{stats.built}</strong><span>websites built</span></li>
+            <li><strong>{stats.managed}</strong><span>websites I manage</span></li>
+            <li><strong>{stats.years}<small>yrs</small></strong><span>building websites</span></li>
           </ul>
+          <p class="about-where">
+            <span><Icon name="map-pin" size={15} /> Based in the Philippines</span>
+            <span><Icon name="globe" size={15} /> Working with businesses worldwide</span>
+          </p>
+          <a class="btn btn-primary" href="#contact">
+            Work with me
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+          </a>
         </div>
       </div>
     </section>
 
+
     <section class="approach" id="approach" aria-labelledby="approach-title">
       <div class="wrap">
-        <div class="section-head" data-reveal>
-          <h2 id="approach-title">What working with me is like</h2>
+        <div class="section-head is-center" data-reveal>
+          <span class="eyebrow">Why me</span>
+          <h2 id="approach-title">Why business owners work with me</h2>
           <p class="note">The same way of working on every project, big or small.</p>
         </div>
         <ul class="approach-grid" data-spot>
           {
             approach.map((a, i) => (
               <li data-reveal style={`--d:${i % 3}`}>
-                <span class="approach-icon"><Icon name={a.icon} size={22} stroke={1.5} /></span>
+                <span class="approach-icon" aria-hidden="true">
+                  <span class:list={['t3d', `t3d-${approachLook[i].c}`, `t3d-a${approachLook[i].a}`]}>
+                    <span class="t3d-cube">
+                      <span class="t3d-glyph"><Icon name={a.icon} size={20} stroke={1.8} /></span>
+                    </span>
+                    <span class="t3d-floor"></span>
+                  </span>
+                </span>
                 <h3>{a.title}</h3>
                 <p>{a.detail}</p>
               </li>
@@ -358,7 +617,7 @@ const steps = [
         <div class="faq-head" data-reveal>
           <h2 id="faq-title">Questions people ask</h2>
           <p class="note">Something else on your mind? Ask it in the form below.</p>
-          <ChatGraphic />
+          <ChatGraphic items={faqs} />
         </div>
         <div class="faq-list" data-reveal style="--d:1">
           {
@@ -434,6 +693,150 @@ const steps = [
   const stack = document.querySelector<HTMLElement>('[data-stack]');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Hero background icons drift away from the cursor, nearer ones more.
+  const heroIcons = document.querySelector<HTMLElement>('.hero-icons');
+  if (heroIcons && !calm && window.matchMedia('(pointer: fine)').matches) {
+    let raf = 0;
+    window.addEventListener('pointermove', (e) => {
+      if (raf || window.scrollY > window.innerHeight) return;
+      raf = requestAnimationFrame(() => {
+        heroIcons.style.setProperty('--px', (e.clientX / window.innerWidth - 0.5).toFixed(3));
+        heroIcons.style.setProperty('--py', (e.clientY / window.innerHeight - 0.5).toFixed(3));
+        raf = 0;
+      });
+    });
+  }
+
+  // Hero question: cycle the second line through the usual website pains.
+  const rotator = document.querySelector<HTMLElement>('[data-pains]');
+  if (rotator && !calm) {
+    const words = Array.from(rotator.children) as HTMLElement[];
+    let current = 0;
+    window.setInterval(() => {
+      if (document.hidden) return;
+      const prev = words[current];
+      current = (current + 1) % words.length;
+      prev.classList.replace('is-on', 'is-off');
+      words[current].classList.add('is-on');
+      // Park the word after this one below the line while it's invisible, so it rises in next time.
+      if (words.length > 2) words[(current + 1) % words.length].classList.remove('is-off');
+    }, 2600);
+  }
+
+  // More projects: a screenshot card follows the cursor over the list.
+  const peekList = document.querySelector<HTMLElement>('[data-peek-list]');
+  const peek = document.querySelector<HTMLElement>('[data-peek-card]');
+  if (peekList && peek && window.matchMedia('(pointer: fine)').matches) {
+    const img = peek.querySelector('img') as HTMLImageElement;
+    // The list's reveal animation moves its parent, which would offset a fixed card; live on <body>.
+    document.body.append(peek);
+    let x = 0;
+    let y = 0;
+    let frame = 0;
+    const place = () => {
+      // centred directly above the cursor; drops below it if there's no room at the top
+      const w = peek.offsetWidth;
+      const h = peek.offsetHeight;
+      const left = Math.min(Math.max(x - w / 2, 12), window.innerWidth - w - 12);
+      const top = y - h - 18 < 12 ? y + 24 : y - h - 18;
+      peek.style.translate = `${left}px ${top}px`;
+      frame = 0;
+    };
+
+    peekList.querySelectorAll<HTMLAnchorElement>('[data-peek]').forEach((link) => {
+      link.addEventListener('pointerenter', () => {
+        const src = link.dataset.peek;
+        if (!src) return;
+        if (!img.src.endsWith(src)) img.src = src;
+        peek.classList.add('is-on');
+      });
+    });
+    peekList.addEventListener('pointerenter', (e) => {
+      // jump to the cursor before showing, so it doesn't slide in from the corner
+      x = e.clientX;
+      y = e.clientY;
+      place();
+    });
+    peekList.addEventListener('pointermove', (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(place);
+    });
+    peekList.addEventListener('pointerleave', () => peek.classList.remove('is-on'));
+    window.addEventListener('scroll', () => peek.classList.remove('is-on'), { passive: true });
+  }
+
+  // Problem feed: a new alert lands on top every few seconds and the oldest drops off.
+  const feed = document.querySelector<HTMLElement>('[data-alerts]');
+  const pool = document.querySelector<HTMLTemplateElement>('[data-alert-pool]');
+  const counters = document.querySelectorAll<HTMLElement>('[data-alert-count]');
+  const bell = document.querySelector<HTMLElement>('[data-bell]');
+
+  if (feed && pool && !calm) {
+    const items = Array.from(pool.content.children) as HTMLElement[];
+    let next = feed.children.length;
+    let count = next;
+    let timer = 0;
+    let onScreen = false;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+    const push = () => {
+      if (document.hidden || (finePointer && feed.matches(':hover'))) return;
+
+      const incoming = items[next % items.length].cloneNode(true) as HTMLElement;
+      next += 1;
+      feed.prepend(incoming);
+      incoming.style.setProperty('--h', `${incoming.offsetHeight}px`);
+      incoming.classList.add('is-entering');
+      incoming.addEventListener('animationend', () => incoming.classList.replace('is-entering', 'is-in'), {
+        once: true,
+      });
+
+      const outgoing = feed.lastElementChild as HTMLElement;
+      outgoing.style.setProperty('--h', `${outgoing.offsetHeight}px`);
+      outgoing.classList.add('is-leaving');
+      outgoing.addEventListener('animationend', () => outgoing.remove(), { once: true });
+
+      count += 1;
+      counters.forEach((c) => (c.textContent = String(count)));
+      // ring the bell and bump the badge; restart the animation each time
+      if (bell) {
+        bell.classList.remove('is-ringing');
+        void bell.offsetWidth;
+        bell.classList.add('is-ringing');
+      }
+    };
+
+    const sync = () => {
+      const run = onScreen && feed.classList.contains('in');
+      if (run && !timer) timer = window.setInterval(push, 2600);
+      if (!run && timer) {
+        clearInterval(timer);
+        timer = 0;
+      }
+    };
+
+    // Lock the feed to the height of the first five so the section never changes size.
+    const frame = feed.parentElement as HTMLElement;
+    const lock = () => {
+      frame.style.height = '';
+      frame.style.height = `${feed.offsetHeight}px`;
+      frame.classList.add('is-locked');
+    };
+    lock();
+    window.addEventListener('resize', lock);
+
+    let started = false;
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (started) return sync();
+      if (!onScreen) return;
+      // Let the first five land before the feed starts moving.
+      started = true;
+      window.setTimeout(sync, 2600);
+    }).observe(feed);
+  }
+
   if (stack && !calm && window.matchMedia('(pointer: fine)').matches) {
     let frame = 0;
     let px = 0;
@@ -455,7 +858,7 @@ const steps = [
 <style>
   /* Shape language: 10px for frames and panels, 6-8px for controls and tags.
      Band rule: raised bands get a glowing hairline on top, every other band a
-     plain hairline. One grid spine (edge rails + centre line) runs the page. */
+     plain hairline. */
 
   @property --spin {
     syntax: '<angle>';
@@ -512,7 +915,7 @@ const steps = [
     font-size: 0.94rem;
   }
 
-  /* ---------- page spine and layering ---------- */
+  /* ---------- layering ---------- */
   main {
     position: relative;
   }
@@ -522,53 +925,6 @@ const steps = [
     z-index: 2;
   }
 
-  .spine {
-    position: absolute;
-    inset: 0;
-    max-width: var(--max);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-    display: flex;
-    justify-content: space-between;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .spine span {
-    position: relative;
-    width: 1px;
-    overflow: hidden;
-    background: linear-gradient(to bottom, transparent, var(--line) 1.5%, var(--line) 98.5%, transparent);
-  }
-
-  /* light beams travelling the full length of the spine */
-  .spine span::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    width: 1px;
-    height: 220px;
-    top: -220px;
-    background: linear-gradient(to bottom, transparent, rgba(61, 220, 151, 0.85), transparent);
-    animation: beam 16s linear 1s infinite;
-  }
-
-  .spine span:nth-child(2)::after {
-    background: linear-gradient(to bottom, transparent, rgba(140, 165, 255, 0.75), transparent);
-    animation-duration: 20s;
-    animation-delay: 6s;
-  }
-
-  .spine span:nth-child(3)::after {
-    animation-duration: 24s;
-    animation-delay: 11s;
-  }
-
-  @keyframes beam {
-    to {
-      top: 100%;
-    }
-  }
 
   /* ---------- bands ---------- */
   main > section {
@@ -605,6 +961,8 @@ const steps = [
     mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
   }
 
+  .problem,
+  .solution,
   .work-section,
   .services,
   .about,
@@ -639,45 +997,202 @@ const steps = [
     max-width: 40ch;
   }
 
+  /* split: big heading on the left, a stat and the note pinned to the right */
+  .section-head.is-split {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1.5rem 3rem;
+  }
+
+  .section-head.is-split h2 {
+    max-width: none;
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  .head-side {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: end;
+    text-align: right;
+    padding-bottom: 0.4rem;
+  }
+
+  .head-stat {
+    color: var(--text-soft);
+    font-size: 0.95rem;
+  }
+
+  .head-stat strong {
+    color: var(--accent);
+    font-size: 1.6rem;
+    font-weight: 650;
+    margin-right: 0.3rem;
+  }
+
+  /* centred: small mint eyebrow over a centred heading and note */
+  .section-head.is-center {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .section-head.is-center h2 {
+    max-width: 18ch;
+    font-size: clamp(2.3rem, 4.6vw, 3.8rem);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before,
+  .eyebrow::after {
+    content: '';
+    width: 1.5rem;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent));
+  }
+
+  .eyebrow::after {
+    background: linear-gradient(to left, transparent, var(--accent));
+  }
+
+  @media (max-width: 720px) {
+    .section-head.is-split {
+      grid-template-columns: 1fr;
+    }
+
+    .head-side {
+      justify-items: start;
+      text-align: left;
+    }
+  }
+
   /* ---------- hero ---------- */
   .hero {
-    padding-top: clamp(3.5rem, 8vw, 6.5rem);
+    padding-top: clamp(5rem, 12vw, 9.5rem);
     overflow: hidden;
   }
 
+  /* Centred, SaaS-style: question on top, product shot underneath. */
   .hero-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
+    justify-items: center;
+    gap: clamp(3.5rem, 7vw, 5.5rem);
   }
 
   .hero-copy {
     display: grid;
-    gap: 1.5rem;
-    justify-items: start;
+    gap: 1.6rem;
+    justify-items: center;
+    text-align: center;
+    max-width: 58rem;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.95rem 0.4rem 0.8rem;
+    border: 1px solid rgba(61, 220, 151, 0.3);
+    border-radius: 999px;
+    background: rgba(61, 220, 151, 0.07);
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 0 24px -8px rgba(61, 220, 151, 0.5);
   }
 
   h1 {
-    font-size: clamp(2.6rem, 5.4vw, 4.9rem);
+    display: grid;
+    justify-items: center;
+    font-size: clamp(2.3rem, 6.6vw, 5.6rem);
     font-weight: 650;
-    letter-spacing: -0.038em;
-    line-height: 1;
-    max-width: 14ch;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  .headline-line {
+    white-space: nowrap;
+  }
+
+  /* second line: one pain at a time, all stacked in one cell so nothing shifts */
+  .pain-rotator {
+    display: grid;
+    justify-items: center;
+    padding-bottom: 0.12em;
+    animation: rise 1000ms var(--ease-out) 450ms both;
+  }
+
+  .pain {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    background: linear-gradient(100deg, var(--accent-bright, #7cf0bf), var(--accent) 45%, #5fb8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    translate: 0 0.45em;
+    filter: blur(8px);
+    transition:
+      opacity 600ms var(--ease-out),
+      translate 700ms var(--ease-out),
+      filter 600ms var(--ease-out);
+  }
+
+  .pain.is-on {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+
+  .pain.is-off {
+    translate: 0 -0.45em;
   }
 
   .lede {
     text-wrap: pretty;
-    font-size: clamp(1.08rem, 1.4vw, 1.25rem);
+    font-size: clamp(1.08rem, 1.5vw, 1.3rem);
     color: var(--text-soft);
-    max-width: 42ch;
+    max-width: 46ch;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.75rem;
     margin-top: 0.25rem;
+  }
+
+  .hero-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.6rem;
+    color: var(--text-faint);
+    font-size: 0.92rem;
+  }
+
+  .hero-points li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .hero-points li :global(.icon) {
+    color: var(--accent);
   }
 
   .aurora {
@@ -694,10 +1209,10 @@ const steps = [
   }
 
   .aurora .a1 {
-    width: 46vw;
+    width: 56vw;
     height: 30vw;
-    right: 4%;
-    top: 6%;
+    left: 22%;
+    top: 2%;
     background: radial-gradient(closest-side, rgba(61, 220, 151, 0.2), transparent);
     animation: drift-a 18s ease-in-out infinite alternate;
   }
@@ -738,8 +1253,63 @@ const steps = [
     position: absolute;
     inset: 0;
     pointer-events: none;
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 35%, #000 10%, transparent 75%);
-    mask-image: radial-gradient(ellipse 70% 60% at 70% 35%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 25%, #000 10%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 25%, #000 10%, transparent 75%);
+  }
+
+  /* faint scattered icons behind the hero */
+  .hero-icons {
+    --px: 0;
+    --py: 0;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent 85%);
+  }
+
+  .hero-icon {
+    position: absolute;
+    display: block;
+    color: rgba(124, 240, 191, 0.22);
+    rotate: var(--r);
+    filter: drop-shadow(0 0 10px rgba(61, 220, 151, 0.25));
+    /* follows the cursor by depth (--z), on top of the idle drift */
+    transform: translate3d(calc(var(--px) * var(--z) * -1px), calc(var(--py) * var(--z) * -1px), 0);
+    transition: transform 1200ms var(--ease-out);
+    animation:
+      hero-icon-in 1600ms var(--ease-out) 600ms both,
+      hero-icon-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+  }
+
+  .hero-icon:nth-child(3n) {
+    color: rgba(140, 165, 255, 0.22);
+    filter: drop-shadow(0 0 10px rgba(91, 123, 255, 0.25));
+  }
+
+  @keyframes hero-icon-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hero-icon-drift {
+    to {
+      translate: 0 -14px;
+      rotate: calc(var(--r) + 8deg);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero-icon:not(.hero-icon-mobile) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-icon {
+      animation: none;
+    }
   }
 
   .intro {
@@ -752,8 +1322,22 @@ const steps = [
     --px: 0;
     --py: 0;
     position: relative;
-    aspect-ratio: 1.15;
+    width: min(70rem, 100%);
+    /* cut to about 3/4 of the front window, which then fades into the marquee */
+    aspect-ratio: 3.4;
     perspective: 1600px;
+  }
+
+  /* The fade lives on a wrapper with room around the stack, so the tilted side
+     windows and the float/parallax movement aren't clipped at the top or sides. */
+  .stack-frame {
+    display: grid;
+    justify-items: center;
+    width: calc(100% + 8rem);
+    margin: -3rem -4rem 0;
+    padding: 3rem 4rem 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent);
   }
 
   .stack::before {
@@ -806,30 +1390,35 @@ const steps = [
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), transparent 35%);
   }
 
+  /* front and centre */
   .pane-0 {
-    left: 0;
-    top: 26%;
+    left: 19%;
+    top: 0;
+    width: 62%;
     z-index: 3;
     transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -12px), 0);
+    animation-delay: 500ms;
   }
 
+  /* tucked behind on either side, turned slightly toward the centre */
   .pane-1 {
-    right: 0;
-    top: 0;
+    left: 0;
+    top: 14%;
+    width: 44%;
     z-index: 2;
-    width: 64%;
-    opacity: 0.9;
-    transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px), 0);
-    animation-delay: 120ms;
+    opacity: 0.75;
+    transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px), 0) rotateY(10deg);
+    animation-delay: 650ms;
   }
 
   .pane-2 {
-    right: 4%;
-    bottom: 0;
-    z-index: 4;
-    width: 46%;
-    transform: translate3d(calc(var(--px) * -30px), calc(var(--py) * -20px), 0);
-    animation-delay: 240ms;
+    right: 0;
+    top: 14%;
+    width: 44%;
+    z-index: 2;
+    opacity: 0.75;
+    transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px), 0) rotateY(-10deg);
+    animation-delay: 650ms;
   }
 
   .pane-float {
@@ -878,7 +1467,6 @@ const steps = [
   .marquee {
     position: relative;
     z-index: 2;
-    margin-top: clamp(3rem, 6vw, 5rem);
     border-top: 1px solid var(--line);
     background: var(--bg);
     overflow: hidden;
@@ -931,52 +1519,248 @@ const steps = [
   }
 
   /* ---------- work ---------- */
-  .work-grid {
+  /* bento: one big tile on the left, two stacked beside it, two wide ones underneath */
+  .bento {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1.25rem, 2.5vw, 2rem);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: clamp(12rem, 17vw, 16rem);
+    gap: clamp(0.75rem, 1.4vw, 1.1rem);
   }
 
-  .large-slot {
-    grid-column: 1 / -1;
+  .tile-0 {
+    grid-column: 1 / 5;
+    grid-row: span 2;
   }
 
-  .work-slot {
+  .tile-1,
+  .tile-2 {
+    grid-column: span 2;
+  }
+
+  .tile-3,
+  .tile-4 {
+    grid-column: span 3;
+  }
+
+  .tile a {
     position: relative;
-  }
-
-  .work-slot :global(.frame) {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--g);
+    color: var(--text);
+    text-decoration: none;
+    isolation: isolate;
     transition:
       border-color 300ms var(--ease-out),
-      box-shadow 500ms var(--ease-out);
+      box-shadow 500ms var(--ease-out),
+      translate 500ms var(--ease-out);
   }
 
-  .work-slot :global(.frame)::after {
+  .tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: scale 1200ms var(--ease-out);
+  }
+
+  /* dark wash from the bottom so the details always read */
+  .tile a::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
+    z-index: 1;
+    background: linear-gradient(to top, rgba(8, 9, 11, 0.97) 0%, rgba(8, 9, 11, 0.9) 30%, rgba(8, 9, 11, 0.55) 52%, transparent 72%);
     transition: opacity 400ms var(--ease-out);
-    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.1), transparent 60%);
   }
 
-  .work-slot:hover :global(.frame) {
-    box-shadow:
-      0 0 0 1px rgba(61, 220, 151, 0.25),
-      0 30px 80px -40px rgba(61, 220, 151, 0.4);
-  }
-
-  .work-slot:hover :global(.frame)::after {
-    opacity: 1;
-  }
-
-  /* ---------- services ---------- */
-  .platforms {
-    position: relative;
+  .tile-info {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 2;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem;
+    padding: clamp(0.9rem, 1.6vw, 1.4rem);
+  }
+
+  .tile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .tile-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(10, 11, 13, 0.6);
+    backdrop-filter: blur(6px);
+    color: var(--text-soft);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .tile-via::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .tile-via.agency::before {
+    background: transparent;
+    border: 1px solid var(--text-faint);
+  }
+
+  .tile-name {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .tile-0 .tile-name {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+  }
+
+  .tile-name :global(.icon) {
+    color: var(--accent);
+    opacity: 0;
+    translate: -4px 4px;
+    transition:
+      opacity 300ms var(--ease-out),
+      translate 400ms var(--ease-out);
+  }
+
+  .tile-type {
+    color: var(--text-soft);
+    font-size: 0.88rem;
+  }
+
+  .tile-scope {
+    max-width: 52ch;
+    margin-top: 0.35rem;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+  }
+
+  .tile a:hover,
+  .tile a:focus-visible {
+    border-color: rgba(61, 220, 151, 0.45);
+    box-shadow: 0 30px 80px -40px rgba(61, 220, 151, 0.5);
+    translate: 0 -3px;
+  }
+
+  .tile a:hover img,
+  .tile a:focus-visible img {
+    scale: 1.04;
+  }
+
+  .tile a:hover .tile-name :global(.icon),
+  .tile a:focus-visible .tile-name :global(.icon) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* tiles rise in one after another */
+  :global(.js) .tile {
+    opacity: 0;
+    translate: 0 24px;
+    transition:
+      opacity 900ms var(--ease-out) calc(var(--d) * 90ms),
+      translate 900ms var(--ease-out) calc(var(--d) * 90ms);
+  }
+
+  :global(.js) .tile.in {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (max-width: 960px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: clamp(10rem, 34vw, 15rem);
+    }
+
+    .tile-0 {
+      grid-column: 1 / -1;
+      grid-row: span 2;
+    }
+
+    .tile-1,
+    .tile-2,
+    .tile-3,
+    .tile-4 {
+      grid-column: span 1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .tile-0 .tile-scope {
+      display: none;
+    }
+
+    .tile-tags {
+      display: none;
+    }
+
+    .tile-0 .tile-tags {
+      display: flex;
+    }
+
+    .tile:not(.tile-0) .tile-info {
+      padding: 0.7rem;
+      gap: 0.1rem;
+    }
+
+    .tile:not(.tile-0) .tile-name {
+      font-size: 0.95rem;
+    }
+
+    .tile:not(.tile-0) .tile-type {
+      font-size: 0.76rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile a,
+    .tile img,
+    :global(.js) .tile {
+      transition: none;
+    }
+
+    :global(.js) .tile {
+      opacity: 1;
+      translate: none;
+    }
+  }
+
+  /* ---------- usp strip ---------- */
+  .usp-strip {
+    padding-block: clamp(2.25rem, 4vw, 3rem);
+  }
+
+  .usp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1px;
     background: var(--line);
     border: 1px solid var(--line);
@@ -984,9 +1768,1020 @@ const steps = [
     overflow: hidden;
   }
 
-  .platform {
-    padding: clamp(1.5rem, 3vw, 2.5rem);
+  .usp-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: clamp(1rem, 2vw, 1.4rem) clamp(1rem, 2vw, 1.5rem);
     background: var(--bg);
+    transition: background-color 300ms var(--ease-out);
+  }
+
+  .usp-list li:hover {
+    background: var(--bg-raise);
+  }
+
+  /* ---------- 3D icon tiles ----------
+     A tilted face with a thick extruded edge and a soft floor shadow.
+     Colour comes from a theme class (t3d-mint, -blue, -violet, -amber, -cyan, -coral);
+     each tile picks one looping animation (t3d-a0 … t3d-a6). Hover turns it to face you. */
+  .t3d {
+    --s: 44px;
+    --hi: #2fbf82;
+    --lo: #156b48;
+    --deep: #0b3d2a;
+    --rim: rgba(124, 240, 191, 0.55);
+    --glow: rgba(61, 220, 151, 0.55);
+    --ink: #e6fff4;
+    position: relative;
+    flex: none;
+    display: inline-block;
+    width: calc(var(--s) + 8px);
+    height: calc(var(--s) + 12px);
+    perspective: 260px;
+  }
+
+  .t3d-blue {
+    --hi: #6f8cff;
+    --lo: #2b3fa8;
+    --deep: #172259;
+    --rim: rgba(160, 178, 255, 0.6);
+    --glow: rgba(91, 123, 255, 0.55);
+    --ink: #eef1ff;
+  }
+
+  .t3d-violet {
+    --hi: #a98bff;
+    --lo: #5a37b8;
+    --deep: #2e1b63;
+    --rim: rgba(200, 180, 255, 0.6);
+    --glow: rgba(160, 123, 255, 0.55);
+    --ink: #f4efff;
+  }
+
+  .t3d-amber {
+    --hi: #f7c25a;
+    --lo: #b0741a;
+    --deep: #5e3b0a;
+    --rim: rgba(255, 220, 150, 0.65);
+    --glow: rgba(245, 185, 74, 0.5);
+    --ink: #fff7e6;
+  }
+
+  .t3d-cyan {
+    --hi: #4fd3ef;
+    --lo: #157a95;
+    --deep: #0a3e4d;
+    --rim: rgba(160, 235, 255, 0.6);
+    --glow: rgba(56, 200, 232, 0.5);
+    --ink: #e8fbff;
+  }
+
+  .t3d-coral {
+    --hi: #ff8a7a;
+    --lo: #b23a3a;
+    --deep: #5f1c1c;
+    --rim: rgba(255, 180, 170, 0.6);
+    --glow: rgba(255, 122, 122, 0.5);
+    --ink: #fff0ee;
+  }
+
+  .t3d-cube {
+    position: absolute;
+    left: 4px;
+    top: 2px;
+    width: var(--s);
+    height: var(--s);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: calc(var(--s) * 0.25);
+    color: var(--ink);
+    border: 1px solid var(--rim);
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.24), transparent 45%),
+      linear-gradient(160deg, var(--hi), var(--lo) 72%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      1px 1px 0 color-mix(in srgb, var(--deep) 70%, var(--lo)),
+      2px 2px 0 color-mix(in srgb, var(--deep) 80%, var(--lo)),
+      3px 3px 0 color-mix(in srgb, var(--deep) 90%, var(--lo)),
+      4px 4px 0 var(--deep),
+      5px 5px 0 color-mix(in srgb, var(--deep) 85%, black),
+      8px 12px 22px -6px rgba(0, 0, 0, 0.8),
+      0 0 26px -6px var(--glow);
+    transform: rotateX(18deg) rotateY(-22deg);
+    transition: transform 700ms var(--ease-out);
+  }
+
+  /* light sweeping across the face now and then */
+  .t3d-cube::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+    translate: -120% 0;
+    animation: t3d-sheen 6s var(--ease-out) infinite;
+    animation-delay: calc(var(--d, 0) * 0.6s + 1s);
+  }
+
+  @keyframes t3d-sheen {
+    0% {
+      translate: -120% 0;
+    }
+    25%,
+    100% {
+      translate: 120% 0;
+    }
+  }
+
+  .t3d-glyph {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  }
+
+  .t3d-floor {
+    position: absolute;
+    left: 8px;
+    right: 2px;
+    bottom: 0;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    filter: blur(2px);
+    opacity: 0.7;
+  }
+
+  .usp-list li:hover .t3d-cube,
+  .platform:hover .t3d-cube,
+  .approach-grid li:hover .t3d-cube {
+    transform: rotateX(0deg) rotateY(0deg) translateY(-3px);
+  }
+
+  /* a0: stamp */
+  .t3d-a0 .t3d-glyph {
+    animation: t3d-stamp 3.6s var(--ease-out) infinite;
+  }
+
+  @keyframes t3d-stamp {
+    0%,
+    55%,
+    100% {
+      scale: 1;
+      rotate: 0deg;
+    }
+    62% {
+      scale: 1.18;
+      rotate: -8deg;
+    }
+    70% {
+      scale: 0.94;
+      rotate: 0deg;
+    }
+    78% {
+      scale: 1;
+    }
+  }
+
+  /* a1: launch off the tile and fly back in */
+  .t3d-a1 .t3d-glyph {
+    animation: t3d-launch 3.2s ease-in-out infinite;
+  }
+
+  @keyframes t3d-launch {
+    0%,
+    30% {
+      translate: 0 0;
+      opacity: 1;
+    }
+    34% {
+      translate: 1px -1px;
+    }
+    38% {
+      translate: -1px 1px;
+    }
+    42% {
+      translate: 0 0;
+    }
+    60% {
+      translate: 22px -22px;
+      opacity: 0;
+    }
+    61% {
+      translate: -22px 22px;
+      opacity: 0;
+    }
+    80%,
+    100% {
+      translate: 0 0;
+      opacity: 1;
+    }
+  }
+
+  /* a2: pop */
+  .t3d-a2 .t3d-glyph {
+    animation: t3d-pop 2.8s var(--ease-out) infinite;
+  }
+
+  @keyframes t3d-pop {
+    0%,
+    60%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+    68% {
+      translate: 0 -4px;
+      scale: 1.12;
+    }
+    76% {
+      translate: 0 0;
+      scale: 0.96;
+    }
+    84% {
+      scale: 1;
+    }
+  }
+
+  /* a3: pulse ring */
+  .t3d-a3 .t3d-glyph::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    opacity: 0.7;
+    animation: t3d-ring 2.4s ease-out infinite;
+  }
+
+  @keyframes t3d-ring {
+    0% {
+      scale: 0.5;
+      opacity: 0.9;
+    }
+    100% {
+      scale: 1.5;
+      opacity: 0;
+    }
+  }
+
+  /* a4: flip */
+  .t3d-a4 .t3d-glyph {
+    animation: t3d-flip 4s var(--ease-out) infinite;
+  }
+
+  @keyframes t3d-flip {
+    0%,
+    60% {
+      rotate: y 0deg;
+    }
+    80%,
+    100% {
+      rotate: y 360deg;
+    }
+  }
+
+  /* a5: wiggle, like writing */
+  .t3d-a5 .t3d-glyph {
+    animation: t3d-wiggle 3s ease-in-out infinite;
+  }
+
+  @keyframes t3d-wiggle {
+    0%,
+    50%,
+    100% {
+      rotate: 0deg;
+      translate: 0 0;
+    }
+    58% {
+      rotate: -12deg;
+      translate: -2px 1px;
+    }
+    66% {
+      rotate: 10deg;
+      translate: 2px -1px;
+    }
+    74% {
+      rotate: -6deg;
+      translate: -1px 0;
+    }
+    82% {
+      rotate: 0deg;
+    }
+  }
+
+  /* a6: spin */
+  .t3d-a6 .t3d-glyph {
+    animation: t3d-spin 4s var(--ease-out) infinite;
+  }
+
+  @keyframes t3d-spin {
+    0%,
+    50% {
+      rotate: 0deg;
+    }
+    75%,
+    100% {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .t3d-cube,
+    .t3d-cube::after,
+    .t3d-glyph,
+    .t3d-glyph::before {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  .usp-icon {
+    --s: 44px;
+  }
+
+  .brand-3d {
+    --s: 38px;
+  }
+
+  .usp-text {
+    display: grid;
+    gap: 0.1rem;
+    line-height: 1.3;
+  }
+
+  .usp-text strong {
+    font-weight: 650;
+    font-size: 1rem;
+  }
+
+  .usp-text span {
+    color: var(--text-faint);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 960px) {
+    .usp-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .usp-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- problem: alert pile-up ---------- */
+  .problem-inner,
+  .solution-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .problem-copy,
+  .solution-copy {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .problem-copy h2,
+  .solution-copy h2 {
+    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  }
+
+  .problem-lede,
+  .solution-lede {
+    color: var(--text-soft);
+    font-size: 1.12rem;
+    max-width: 44ch;
+  }
+
+  /* inbox header over the feed */
+  .alert-panel {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .alert-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0 0.25rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-raise, #111317);
+    color: var(--text);
+  }
+
+  .bell :global(.icon) {
+    transform-origin: 50% 10%;
+  }
+
+  .bell-badge {
+    position: absolute;
+    top: -7px;
+    right: -9px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 2px solid var(--bg);
+    background: var(--danger);
+    color: #2a0b0b;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 14px rgba(255, 122, 122, 0.55);
+  }
+
+  /* each new alert: the bell swings, the badge pops, the box flashes red */
+  .bell.is-ringing :global(.icon) {
+    animation: bell-ring 900ms ease-in-out;
+  }
+
+  .bell.is-ringing .bell-badge {
+    animation: badge-pop 500ms var(--ease-out);
+  }
+
+  .bell.is-ringing {
+    animation: bell-flash 900ms ease-out;
+  }
+
+  @keyframes bell-ring {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    15% {
+      rotate: 16deg;
+    }
+    30% {
+      rotate: -14deg;
+    }
+    45% {
+      rotate: 10deg;
+    }
+    60% {
+      rotate: -6deg;
+    }
+    75% {
+      rotate: 3deg;
+    }
+  }
+
+  @keyframes badge-pop {
+    40% {
+      scale: 1.35;
+    }
+  }
+
+  @keyframes bell-flash {
+    20% {
+      border-color: rgba(255, 122, 122, 0.7);
+      box-shadow: 0 0 24px -4px rgba(255, 122, 122, 0.5);
+    }
+  }
+
+  .alert-head-text {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .alert-head-text strong {
+    font-weight: 650;
+  }
+
+  .alert-head-text > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--danger);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .alert-head-action {
+    margin-left: auto;
+    color: var(--text-faint);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 560px) {
+    .alert-head-action {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bell.is-ringing,
+    .bell.is-ringing :global(.icon),
+    .bell.is-ringing .bell-badge {
+      animation: none;
+    }
+  }
+
+  .alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 0 0 rgba(255, 122, 122, 0.6);
+    animation: alert-pulse 1.8s ease-out infinite;
+  }
+
+  /* turn from the problem to the answer below */
+  .problem-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.4rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid rgba(61, 220, 151, 0.35);
+    border-radius: 999px;
+    background: rgba(61, 220, 151, 0.08);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    box-shadow: 0 0 24px -10px rgba(61, 220, 151, 0.6);
+    transition:
+      background 300ms var(--ease-out),
+      border-color 300ms var(--ease-out);
+  }
+
+  .problem-badge:hover {
+    background: rgba(61, 220, 151, 0.14);
+    border-color: rgba(61, 220, 151, 0.6);
+  }
+
+  .problem-badge :global(.icon) {
+    flex: none;
+    animation: nudge 1.8s ease-in-out infinite;
+  }
+
+  @keyframes nudge {
+    50% {
+      translate: 0 3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .problem-badge :global(.icon) {
+      animation: none;
+    }
+  }
+
+  @keyframes alert-pulse {
+    to {
+      box-shadow: 0 0 0 9px rgba(255, 122, 122, 0);
+    }
+  }
+
+  /* The feed: a new alert drops in on top while the oldest one collapses out.
+     JS locks .alert-feed to a fixed height so the section never resizes. */
+  .alert-feed.is-locked {
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+  }
+
+  .alerts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  .alerts :global(.alert) {
+    margin-bottom: 0.65rem;
+  }
+
+  :global(.js) .alerts :global(.alert) {
+    opacity: 0;
+    translate: 0 -14px;
+    scale: 0.97;
+  }
+
+  :global(.js) .alerts.in :global(.alert) {
+    animation: alert-in 700ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 300ms + 200ms);
+  }
+
+  :global(.js) .alerts.in :global(.alert.is-entering) {
+    overflow: hidden;
+    animation: alert-enter 700ms var(--ease-out) both;
+  }
+
+  :global(.js) .alerts.in :global(.alert.is-in) {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    animation: none;
+  }
+
+  :global(.js) .alerts.in :global(.alert.is-leaving) {
+    overflow: hidden;
+    animation: alert-leave 600ms ease-in both;
+  }
+
+  @keyframes alert-in {
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes alert-enter {
+    from {
+      opacity: 0;
+      max-height: 0;
+      padding-block: 0;
+      margin-bottom: 0;
+      translate: 0 -12px;
+      scale: 0.96;
+    }
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      max-height: var(--h, 6rem);
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes alert-leave {
+    from {
+      opacity: 1;
+      max-height: var(--h, 6rem);
+      translate: 0 0;
+      scale: 1;
+    }
+    40% {
+      opacity: 0;
+    }
+    to {
+      opacity: 0;
+      max-height: 0;
+      padding-block: 0;
+      margin-bottom: 0;
+      border-width: 0;
+      translate: 0 8px;
+      scale: 0.96;
+    }
+  }
+
+  /* ---------- solution: a month on the care plan ---------- */
+  .solution-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .solution-points li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .solution-points li :global(.icon) {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 0 12px rgba(61, 220, 151, 0.45);
+  }
+
+  .solution-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  /* mirror the Problem section: visual on the left, copy on the right */
+  .solution-inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  .solution-inner .care-card {
+    order: -1;
+  }
+
+  .care-card {
+    position: relative;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, #101318, #0b0d10);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      0 50px 100px -50px rgba(61, 220, 151, 0.35);
+    overflow: hidden;
+  }
+
+  .care-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.88rem;
+  }
+
+  .care-site {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+  }
+
+  .care-plan {
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .care-status {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .care-status div {
+    padding: 0.85rem 1.2rem;
+    background: #0d0f12;
+  }
+
+  .care-status dt {
+    font-size: 0.76rem;
+    color: var(--text-faint);
+  }
+
+  .care-status dd {
+    margin: 0.15rem 0 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 650;
+  }
+
+  .care-status dd::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .care-month {
+    list-style: none;
+    margin: 0;
+    padding: 1.4rem 1.2rem 0.6rem 1.2rem;
+    position: relative;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  /* the month's timeline rail */
+  .care-month::before {
+    content: '';
+    position: absolute;
+    left: calc(1.2rem + 15px);
+    top: 1.9rem;
+    bottom: 1.6rem;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), rgba(61, 220, 151, 0.15));
+  }
+
+  .care-month li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px auto minmax(0, 1fr);
+    grid-template-areas:
+      'node when title'
+      'node .    detail';
+    column-gap: 0.85rem;
+    row-gap: 0.1rem;
+    padding: 0.7rem 0.8rem 0.7rem 0;
+    border-radius: 10px;
+  }
+
+  .care-month li.you {
+    margin-left: -0.4rem;
+    padding-left: 0.4rem;
+    background: rgba(61, 220, 151, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.3);
+  }
+
+  .cm-node {
+    grid-area: node;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid rgba(61, 220, 151, 0.55);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(61, 220, 151, 0.3);
+  }
+
+  .care-month li.you .cm-node {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .cm-when {
+    grid-area: when;
+    align-self: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 0.05rem 0.45rem;
+    white-space: nowrap;
+  }
+
+  .care-month strong {
+    grid-area: title;
+    align-self: center;
+    font-weight: 600;
+    font-size: 0.96rem;
+  }
+
+  .cm-detail {
+    grid-area: detail;
+    color: var(--text-soft);
+    font-size: 0.88rem;
+  }
+
+  :global(.js) .care-card .care-month li {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  :global(.js) .care-card.in .care-month li {
+    animation: alert-in 700ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 300ms + 300ms);
+  }
+
+  .care-foot {
+    padding: 0.4rem 1.2rem 1rem;
+    color: var(--text-faint);
+    font-size: 0.76rem;
+  }
+
+  @media (max-width: 960px) {
+    .problem-inner,
+    .solution-inner {
+      grid-template-columns: 1fr;
+    }
+
+    /* stacked: copy first, then the card */
+    .solution-inner .care-card {
+      order: 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .care-month li {
+      grid-template-columns: 32px minmax(0, 1fr);
+      grid-template-areas:
+        'node when'
+        'node title'
+        'node detail';
+    }
+
+    .cm-when {
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .alert-dot {
+      animation: none;
+    }
+
+    :global(.js) .alerts :global(.alert),
+    :global(.js) .care-card .care-month li {
+      opacity: 1;
+      translate: none;
+      scale: none;
+      animation: none;
+    }
+  }
+
+  /* ---------- services ---------- */
+  /* four separate cards */
+  .platforms {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 1.8vw, 1.5rem);
+  }
+
+  .platform {
+    padding: clamp(1.4rem, 2.6vw, 2.2rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(21, 24, 29, 0.9), rgba(11, 12, 15, 0.95));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      border-color 400ms var(--ease-out),
+      box-shadow 500ms var(--ease-out),
+      translate 500ms var(--ease-out);
+  }
+
+  /* hover: lift, mint edge, glow that follows the cursor */
+  .platform:hover {
+    translate: 0 -4px;
+    border-color: rgba(61, 220, 151, 0.4);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      0 40px 80px -40px rgba(61, 220, 151, 0.45);
+  }
+
+  .platform::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(61, 220, 151, 0.1), transparent 60%);
+  }
+
+  .platform:hover::after {
+    opacity: 1;
+  }
+
+  /* cards rise in one after another */
+  :global(.js) .platforms .platform {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 900ms var(--ease-out) calc(var(--d) * 120ms),
+      translate 900ms var(--ease-out) calc(var(--d) * 120ms),
+      border-color 400ms var(--ease-out),
+      box-shadow 500ms var(--ease-out);
+  }
+
+  :global(.js) .platforms.in .platform {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  :global(.js) .platforms.in .platform:hover {
+    translate: 0 -4px;
+    transition-delay: 0ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .platforms .platform {
+      opacity: 1;
+      translate: none;
+      transition: none;
+    }
   }
 
   .platform h3 {
@@ -1044,36 +2839,30 @@ const steps = [
     align-items: center;
   }
 
+  /* No box: the cut-out stands straight on the section, sits on its bottom edge
+     and fades out there, so it melts into the next section. */
   .portrait {
-    margin: 0;
+    /* wider than its column and bleeding off the left edge, so the cut-out reads large */
+    --bleed: clamp(2rem, 8vw, 9rem);
+    margin: 0 0 calc(-1 * clamp(4.5rem, 9vw, 7.5rem)) calc(-1 * var(--bleed));
     position: relative;
-    max-width: 30rem;
-    padding: 6px;
-    border-radius: var(--radius);
-    background: var(--bg-panel);
-    border: 1px solid var(--line-strong);
-    box-shadow:
-      0 2px 6px rgba(0, 0, 0, 0.4),
-      0 50px 90px -40px rgba(0, 0, 0, 0.9),
-      0 0 80px -30px rgba(61, 220, 151, 0.25);
+    width: calc(100% + var(--bleed));
+    align-self: end;
   }
 
   .portrait-frame {
     position: relative;
     aspect-ratio: 4 / 5;
-    border-radius: 6px;
-    overflow: hidden;
-    background:
-      radial-gradient(120% 80% at 70% 0%, rgba(88, 120, 255, 0.16), transparent 60%),
-      var(--bg-raise);
   }
 
-  /* animated scene behind the cut-out portrait */
+  /* animated scene behind the cut-out, feathered out on every side */
   .portrait-scene {
     position: absolute;
-    inset: 0;
+    inset: -8% -14% 0;
     overflow: hidden;
     pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 40%, transparent 100%);
   }
 
   .ps-grid {
@@ -1173,10 +2962,13 @@ const steps = [
     position: absolute;
     left: 50%;
     bottom: 0;
-    height: 96%;
+    height: 100%;
     width: auto;
     max-width: none;
     translate: -50% 0;
+    /* fade out toward the next section */
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 97%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 97%);
     filter:
       drop-shadow(0 0 1px rgba(61, 220, 151, 0.7))
       drop-shadow(0 0 18px rgba(61, 220, 151, 0.25))
@@ -1213,13 +3005,23 @@ const steps = [
     font-size: 0.92rem;
   }
 
+  /* name tag floats over the fade, lower left */
   .portrait figcaption {
+    position: absolute;
+    left: 4%;
+    bottom: 22%;
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    padding: 0.85rem 0.6rem 0.5rem;
-    font-size: 0.92rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(12, 14, 17, 0.7);
+    backdrop-filter: blur(10px);
+    font-size: 0.88rem;
     color: var(--text-soft);
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.8);
   }
 
   .live-dot {
@@ -1240,6 +3042,7 @@ const steps = [
   .about-copy {
     display: grid;
     gap: 1.5rem;
+    justify-items: start;
   }
 
   .about-text {
@@ -1253,6 +3056,77 @@ const steps = [
   .about-text p:first-child {
     color: var(--text);
     font-size: 1.2rem;
+  }
+
+  /* big mint numbers, no boxes */
+  .about-stats {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .about-stats li {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .about-stats strong {
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    background: linear-gradient(120deg, var(--accent-bright, #7cf0bf), var(--accent) 55%, #5fb8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .about-stats small {
+    margin-left: 0.15rem;
+    font-size: 0.45em;
+    letter-spacing: 0;
+  }
+
+  .about-stats span {
+    color: var(--text-faint);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 560px) {
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .about-stats strong {
+      font-size: 2.2rem;
+    }
+
+    .about-stats span {
+      font-size: 0.78rem;
+    }
+  }
+
+  .about-where {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    color: var(--text-soft);
+    font-size: 0.92rem;
+  }
+
+  .about-where span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .about-where :global(.icon) {
+    color: var(--accent);
   }
 
   .about-facts {
@@ -1658,9 +3532,7 @@ const steps = [
   }
 
   /* ---------- cursor spotlight on panels ---------- */
-  .platforms::after,
   .approach-grid::after,
-  .portrait::after,
   .contact-form::after {
     content: '';
     position: absolute;
@@ -1672,9 +3544,7 @@ const steps = [
     background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(61, 220, 151, 0.08), transparent 60%);
   }
 
-  .platforms:hover::after,
   .approach-grid:hover::after,
-  .portrait:hover::after,
   .contact-form:hover::after {
     opacity: 1;
   }
@@ -1714,9 +3584,68 @@ const steps = [
     box-shadow: 0 0 0 1px var(--bg);
   }
 
+  .more {
+    position: relative;
+  }
+
   .more-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
     font-size: 1.35rem;
     margin-bottom: 1.25rem;
+  }
+
+  .more-title span {
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  /* floating screenshot shown while hovering a project row */
+  .peek {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    width: clamp(16rem, 24vw, 22rem);
+    aspect-ratio: 16 / 10;
+    padding: 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg-panel);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.5),
+      0 40px 80px -30px rgba(0, 0, 0, 0.9),
+      0 0 40px -12px rgba(61, 220, 151, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.92;
+    transform-origin: 50% 100%;
+    transition:
+      opacity 250ms var(--ease-out),
+      scale 350ms var(--ease-out);
+  }
+
+  .peek.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .peek img {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  @media (pointer: coarse) {
+    .more-title span,
+    .peek {
+      display: none;
+    }
   }
 
   .more-list {
@@ -1865,20 +3794,27 @@ const steps = [
   }
 
   @media (max-width: 960px) {
+    /* phones: two short lines per project, name then type; platform and role drop */
     .more-list a {
       grid-template-columns: minmax(0, 1fr) 16px;
-      gap: 0.25rem 1rem;
+      gap: 0.15rem 1rem;
+      padding-block: 0.75rem;
     }
 
     .more-name {
       grid-column: 1;
+      font-size: 0.95rem;
     }
 
-    .more-type,
+    .more-type {
+      grid-column: 1;
+      font-size: 0.82rem;
+      color: var(--text-faint);
+    }
+
     .more-stack,
     .more-role {
-      grid-column: 1;
-      font-size: 0.9rem;
+      display: none;
     }
 
     .more-list :global(.more-arrow) {
@@ -2090,6 +4026,7 @@ const steps = [
   }
 
   .platform:nth-child(even)::before {
+    display: none;
     content: '';
     position: absolute;
     left: -1px;
@@ -2128,6 +4065,12 @@ const steps = [
     top: -30%;
     background: linear-gradient(to bottom, transparent, rgba(61, 220, 151, 0.14) 80%, rgba(61, 220, 151, 0.6) 99%, transparent);
     pointer-events: none;
+  }
+
+  /* scan line only over the cut-out itself, so no box edge shows */
+  .portrait-frame::after {
+    -webkit-mask-image: radial-gradient(ellipse 45% 55% at 50% 45%, #000 30%, transparent 80%);
+    mask-image: radial-gradient(ellipse 45% 55% at 50% 45%, #000 30%, transparent 80%);
   }
 
   .portrait.in .portrait-frame::after {
@@ -2310,17 +4253,15 @@ const steps = [
       max-width: none;
     }
 
-    .stack {
-      max-width: 40rem;
-    }
-
     /* About: heading and intro before the photo */
     .about-copy {
       order: -1;
     }
 
     .portrait {
-      max-width: 24rem;
+      --bleed: 0rem;
+      max-width: 28rem;
+      justify-self: center;
     }
 
     .contact-form {
@@ -2369,20 +4310,26 @@ const steps = [
       font-size: 0.9rem;
     }
 
-    /* keep only the edge rails, set outside the text */
-    .spine {
-      padding-inline: calc(var(--gutter) / 2);
-    }
-
-    .spine span:nth-child(2) {
-      visibility: hidden;
-    }
-
     .work-grid,
     .platforms,
     .approach-grid,
     .about-facts {
       grid-template-columns: 1fr;
+    }
+
+    /* phones: one window, wider and taller */
+    .stack {
+      aspect-ratio: 2.3;
+    }
+
+    .pane-0 {
+      left: 6%;
+      width: 88%;
+    }
+
+    .pane-1,
+    .pane-2 {
+      display: none;
     }
 
   }
@@ -2402,11 +4349,15 @@ const steps = [
       animation: none;
     }
 
-    .pane {
+    .pane,
+    .pain {
       transition: none;
     }
 
-    .spine span::after,
+    .pain-rotator {
+      animation: none;
+    }
+
     .steps::after {
       display: none;
     }

@@ -1,0 +1,227 @@
+---
+// Care plan panel graphic: an uptime monitor. A heartbeat line keeps drawing
+// across, a shield pulses, and the month's jobs tick off one by one:
+// backup, updates, security scan. Loops every 7s.
+---
+
+<svg class="care-g" viewBox="0 0 480 170" fill="none" aria-hidden="true">
+  <rect class="frame" x="0.5" y="0.5" width="479" height="169" rx="8" />
+
+  <!-- monitor -->
+  <rect class="card" x="18" y="22" width="262" height="126" rx="6" />
+  <circle class="live" cx="34" cy="38" r="4" />
+  <rect class="label" x="44" y="35" width="70" height="6" rx="3" />
+  <rect class="uptime" x="214" y="32" width="54" height="14" rx="7" />
+  <rect class="uptime-text" x="224" y="37" width="34" height="4" rx="2" />
+
+  <path class="grid-line" d="M30 78h238M30 104h238M30 130h238" />
+  <path class="beat-ghost" d="M30 104h52l8 -26 12 46 10 -38 8 18h44l8 -26 12 46 10 -38 8 18h48" />
+  <path class="beat" pathLength="100" d="M30 104h52l8 -26 12 46 10 -38 8 18h44l8 -26 12 46 10 -38 8 18h48" />
+
+  <!-- shield -->
+  <g class="shield">
+    <circle class="shield-halo" cx="372" cy="50" r="24" />
+    <path class="shield-body" d="M372 32l15 6v11c0 10-6.5 17-15 20-8.5-3-15-10-15-20V38z" />
+    <path class="shield-check" d="M365 50.5l5 5 9-10" />
+  </g>
+
+  <!-- checklist ticking off -->
+  <g class="task t1">
+    <circle class="tick-bg" cx="314" cy="98" r="7" />
+    <path class="tick" d="M310.5 98.5l2.5 2.5 4.5-5" />
+    <rect class="task-text" x="328" y="95" width="80" height="6" rx="3" />
+  </g>
+  <g class="task t2">
+    <circle class="tick-bg" cx="314" cy="118" r="7" />
+    <path class="tick" d="M310.5 118.5l2.5 2.5 4.5-5" />
+    <rect class="task-text" x="328" y="115" width="104" height="6" rx="3" />
+  </g>
+  <g class="task t3">
+    <circle class="tick-bg" cx="314" cy="138" r="7" />
+    <path class="tick" d="M310.5 138.5l2.5 2.5 4.5-5" />
+    <rect class="task-text" x="328" y="135" width="66" height="6" rx="3" />
+  </g>
+</svg>
+
+<style>
+  .care-g {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1.75rem;
+  }
+
+  .frame {
+    stroke: var(--line-strong);
+    fill: rgba(10, 11, 13, 0.6);
+  }
+
+  .card {
+    fill: var(--bg-panel);
+    stroke: var(--line);
+  }
+
+  .live {
+    fill: var(--accent);
+    filter: drop-shadow(0 0 4px var(--accent));
+    animation: live 1.6s ease-in-out infinite;
+  }
+
+  @keyframes live {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .label,
+  .task-text {
+    fill: var(--line-strong);
+  }
+
+  .uptime {
+    fill: rgba(61, 220, 151, 0.12);
+    stroke: rgba(61, 220, 151, 0.5);
+  }
+
+  .uptime-text {
+    fill: var(--accent);
+  }
+
+  .grid-line {
+    stroke: rgba(255, 255, 255, 0.05);
+  }
+
+  .beat-ghost {
+    stroke: rgba(61, 220, 151, 0.15);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  /* the heartbeat draws across, then trails off */
+  .beat {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 24 100;
+    filter: drop-shadow(0 0 4px rgba(61, 220, 151, 0.9));
+    animation: beat 2.6s linear infinite;
+  }
+
+  @keyframes beat {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  .shield-halo {
+    fill: rgba(61, 220, 151, 0.1);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: care-halo 2.4s ease-out infinite;
+  }
+
+  @keyframes care-halo {
+    0% {
+      scale: 0.7;
+      opacity: 1;
+    }
+    100% {
+      scale: 1.4;
+      opacity: 0;
+    }
+  }
+
+  .shield-body {
+    fill: rgba(61, 220, 151, 0.12);
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .shield-check {
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tick-bg {
+    fill: rgba(255, 255, 255, 0.05);
+    stroke: var(--line-strong);
+    animation: tick-bg 7s var(--ease-out) infinite;
+  }
+
+  .tick {
+    stroke: var(--accent-ink);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 12;
+    stroke-dashoffset: 12;
+    animation: tick 7s var(--ease-out) infinite;
+  }
+
+  .t2 .tick-bg,
+  .t2 .tick {
+    animation-delay: 0.9s;
+  }
+
+  .t3 .tick-bg,
+  .t3 .tick {
+    animation-delay: 1.8s;
+  }
+
+  @keyframes tick-bg {
+    0%,
+    15% {
+      fill: rgba(255, 255, 255, 0.05);
+      stroke: var(--line-strong);
+    }
+    22%,
+    88% {
+      fill: var(--accent);
+      stroke: var(--accent);
+    }
+    100% {
+      fill: rgba(255, 255, 255, 0.05);
+      stroke: var(--line-strong);
+    }
+  }
+
+  @keyframes tick {
+    0%,
+    18% {
+      stroke-dashoffset: 12;
+    }
+    26%,
+    88% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: 12;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live,
+    .beat,
+    .shield-halo,
+    .tick-bg,
+    .tick {
+      animation: none;
+    }
+
+    .tick-bg {
+      fill: var(--accent);
+      stroke: var(--accent);
+    }
+
+    .tick {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

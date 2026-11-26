@@ -1,0 +1,315 @@
+---
+// Rebuild panel graphic: an old, cluttered site with a warning on the left.
+// Its pages travel along a path to a clean new site on the right, which builds
+// itself up block by block while a speed bar fills. Loops every 7s.
+---
+
+<svg class="migrate" viewBox="0 0 480 170" fill="none" aria-hidden="true">
+  <rect class="frame" x="0.5" y="0.5" width="479" height="169" rx="8" />
+
+  <!-- old site: cluttered, flickering warning -->
+  <g class="old">
+    <rect class="card" x="18" y="22" width="140" height="126" rx="6" />
+    <rect class="old-bar" x="28" y="32" width="120" height="10" rx="2" />
+    <rect class="old-block b1" x="28" y="50" width="56" height="34" rx="2" />
+    <rect class="old-block b2" x="90" y="50" width="58" height="14" rx="2" />
+    <rect class="old-block b3" x="90" y="70" width="40" height="14" rx="2" />
+    <rect class="old-block b4" x="28" y="92" width="120" height="8" rx="2" />
+    <rect class="old-block b5" x="28" y="106" width="86" height="8" rx="2" />
+    <rect class="plug p1" x="28" y="124" width="26" height="12" rx="3" />
+    <rect class="plug p2" x="58" y="124" width="26" height="12" rx="3" />
+    <rect class="plug p3" x="88" y="124" width="26" height="12" rx="3" />
+    <g class="warn">
+      <circle cx="146" cy="24" r="10" />
+      <path d="M146 19v6M146 28.5v.5" />
+    </g>
+  </g>
+
+  <!-- the move -->
+  <path class="route" d="M160 85 C 210 85, 240 60, 296 60" />
+  <rect class="page pg1" x="-7" y="-9" width="14" height="18" rx="2" />
+  <rect class="page pg2" x="-7" y="-9" width="14" height="18" rx="2" />
+  <rect class="page pg3" x="-7" y="-9" width="14" height="18" rx="2" />
+
+  <!-- new site: builds itself, clean -->
+  <g class="new">
+    <rect class="card new-card" x="300" y="22" width="162" height="126" rx="6" />
+    <rect class="n n1" x="312" y="34" width="138" height="10" rx="3" />
+    <rect class="n n2" x="312" y="54" width="86" height="12" rx="3" />
+    <rect class="n n3" x="312" y="72" width="60" height="6" rx="3" />
+    <rect class="n n4 cta" x="312" y="86" width="48" height="14" rx="4" />
+    <rect class="n n5 shot" x="408" y="54" width="42" height="46" rx="4" />
+    <!-- speed bar -->
+    <rect class="speed-track" x="312" y="120" width="138" height="6" rx="3" />
+    <rect class="speed-fill" x="312" y="120" width="138" height="6" rx="3" />
+    <path class="bolt" d="M318 108l-5 7h5l-3 6 7-8h-5l3-5z" />
+  </g>
+</svg>
+
+<style>
+  .migrate {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1.75rem;
+  }
+
+  .frame {
+    stroke: var(--line-strong);
+    fill: rgba(10, 11, 13, 0.6);
+  }
+
+  .card {
+    fill: var(--bg-panel);
+    stroke: var(--line);
+  }
+
+  .old-bar,
+  .old-block {
+    fill: rgba(255, 255, 255, 0.07);
+  }
+
+  /* blocks in the old site jitter out of place */
+  .b2 {
+    animation: jitter 7s steps(1) infinite;
+  }
+
+  .b3 {
+    animation: jitter 7s steps(1) -2s infinite;
+  }
+
+  @keyframes jitter {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    20% {
+      translate: 3px 1px;
+    }
+    24% {
+      translate: 0 0;
+    }
+    60% {
+      translate: -2px 2px;
+    }
+    63% {
+      translate: 0 0;
+    }
+  }
+
+  .plug {
+    fill: rgba(245, 185, 74, 0.12);
+    stroke: rgba(245, 185, 74, 0.5);
+  }
+
+  .warn circle {
+    fill: #2a1b0b;
+    stroke: #f5b94a;
+    stroke-width: 1.4;
+  }
+
+  .warn path {
+    stroke: #f5b94a;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .warn {
+    animation: blink 1.4s steps(2) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .old {
+    animation: old-fade 7s var(--ease-out) infinite;
+  }
+
+  @keyframes old-fade {
+    0%,
+    45% {
+      opacity: 1;
+    }
+    60%,
+    88% {
+      opacity: 0.35;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .route {
+    stroke: rgba(61, 220, 151, 0.5);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 4;
+    animation: route-flow 1s linear infinite;
+  }
+
+  @keyframes route-flow {
+    to {
+      stroke-dashoffset: -14;
+    }
+  }
+
+  /* pages carried across one after another */
+  .page {
+    fill: rgba(61, 220, 151, 0.18);
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    offset-path: path('M160 85 C 210 85, 240 60, 296 60');
+    offset-rotate: 0deg;
+    opacity: 0;
+    animation: carry 7s var(--ease-out) infinite;
+  }
+
+  .pg2 {
+    animation-delay: 0.35s;
+  }
+
+  .pg3 {
+    animation-delay: 0.7s;
+  }
+
+  @keyframes carry {
+    0%,
+    8% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    32% {
+      offset-distance: 100%;
+      opacity: 1;
+    }
+    36%,
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+
+  .new-card {
+    stroke: rgba(61, 220, 151, 0.45);
+  }
+
+  .n {
+    fill: rgba(255, 255, 255, 0.14);
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: build 7s var(--ease-out) infinite;
+  }
+
+  .n1 {
+    animation-delay: 0.1s;
+  }
+
+  .n2 {
+    fill: rgba(236, 238, 241, 0.75);
+    animation-delay: 0.25s;
+  }
+
+  .n3 {
+    animation-delay: 0.4s;
+  }
+
+  .cta {
+    fill: var(--accent);
+    animation-delay: 0.55s;
+  }
+
+  .shot {
+    fill: rgba(61, 220, 151, 0.16);
+    stroke: rgba(61, 220, 151, 0.45);
+    animation-delay: 0.7s;
+  }
+
+  @keyframes build {
+    0%,
+    34% {
+      opacity: 0;
+      scale: 0.6 1;
+    }
+    42%,
+    90% {
+      opacity: 1;
+      scale: 1 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .speed-track {
+    fill: rgba(255, 255, 255, 0.06);
+  }
+
+  .speed-fill {
+    fill: var(--accent);
+    transform-box: fill-box;
+    transform-origin: left center;
+    filter: drop-shadow(0 0 4px rgba(61, 220, 151, 0.8));
+    animation: speed 7s var(--ease-out) infinite;
+  }
+
+  @keyframes speed {
+    0%,
+    48% {
+      scale: 0 1;
+    }
+    66%,
+    90% {
+      scale: 1 1;
+    }
+    100% {
+      scale: 0 1;
+    }
+  }
+
+  .bolt {
+    fill: var(--accent);
+    opacity: 0;
+    animation: bolt 7s var(--ease-out) infinite;
+  }
+
+  @keyframes bolt {
+    0%,
+    60% {
+      opacity: 0;
+    }
+    66%,
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .b2,
+    .b3,
+    .warn,
+    .old,
+    .route,
+    .page,
+    .n,
+    .speed-fill,
+    .bolt {
+      animation: none;
+    }
+
+    .page {
+      opacity: 0;
+    }
+
+    .bolt {
+      opacity: 1;
+    }
+  }
+</style>

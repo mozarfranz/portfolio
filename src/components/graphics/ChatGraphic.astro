@@ -1,218 +1,479 @@
 ---
-// FAQ graphic: a question comes in, a typing indicator plays, and the answer
-// lines write themselves out. Loops every 8s. Fills its column.
+// FAQ graphic: a tilted 3D chat. A real question from the FAQ floats in, a
+// typing bubble plays, then the answer writes itself out on a card that sits
+// closer to you. Layers sit at different depths over a moving grid floor, and
+// the whole scene leans toward the cursor. Cycles through the questions.
+interface Props {
+  items: { q: string; a: string }[];
+}
+
+const { items } = Astro.props;
+// Short answers read better on the card: first sentence only.
+const pairs = items.map((f) => ({ q: f.q, a: f.a.split(/(?<=\.)\s/)[0] }));
+const first = pairs[0];
 ---
 
-<svg class="chat" viewBox="0 0 560 220" fill="none" aria-hidden="true">
-  <!-- incoming question -->
-  <g class="msg q">
-    <circle class="avatar" cx="20" cy="44" r="14" />
-    <path class="avatar-icon" d="M13 51c1.2-3.4 4-5.2 7-5.2s5.8 1.8 7 5.2M20 43.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" />
-    <rect class="bubble-q" x="46" y="20" width="320" height="56" rx="12" />
-    <path class="bubble-q" d="M52 68l-8 14 20-8" />
-    <rect class="line" x="64" y="38" width="230" height="7" rx="3.5" />
-    <rect class="line" x="64" y="52" width="150" height="7" rx="3.5" />
-  </g>
+<div class="chat3d" aria-hidden="true" data-chat3d data-pairs={JSON.stringify(pairs)}>
+  <div class="stage">
+    <div class="floor"></div>
+    <div class="glow"></div>
 
-  <!-- typing indicator -->
-  <g class="typing">
-    <rect class="bubble-t" x="470" y="104" width="72" height="32" rx="16" />
-    <circle class="tdot d1" cx="490" cy="120" r="3.5" />
-    <circle class="tdot d2" cx="506" cy="120" r="3.5" />
-    <circle class="tdot d3" cx="522" cy="120" r="3.5" />
-  </g>
+    <!-- thread line linking question to answer -->
+    <svg class="thread" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="thread-line" d="M9 24 C 9 44, 14 54, 28 54" />
+    </svg>
 
-  <!-- answer -->
-  <g class="msg a">
-    <rect class="bubble-a" x="150" y="100" width="392" height="96" rx="12" />
-    <rect class="aline l1" x="170" y="118" width="300" height="7" rx="3.5" />
-    <rect class="aline l2" x="170" y="134" width="340" height="7" rx="3.5" />
-    <rect class="aline l3" x="170" y="150" width="250" height="7" rx="3.5" />
-    <rect class="aline l4" x="170" y="166" width="140" height="7" rx="3.5" />
-    <circle class="seen" cx="542" cy="200" r="11" />
-    <path class="seen-check" d="M537 200.5l3.5 3.5 6.5-7" />
-  </g>
-</svg>
+    <div class="card q" data-chat-q>
+      <span class="avatar">
+        <svg viewBox="0 0 24 24" width="15" height="15"
+          ><path d="M5 20c1.3-3.7 4-5.6 7-5.6s5.7 1.9 7 5.6M12 11.5a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6z" /></svg
+        >
+      </span>
+      <p data-q>{first.q}</p>
+    </div>
+
+    <div class="card typing"><i></i><i></i><i></i></div>
+
+    <div class="card a">
+      <span class="a-head"><span class="a-dot"></span>Franz replied</span>
+      <p data-a>{first.a}</p>
+      <span class="seen">
+        <svg viewBox="0 0 16 16" width="11" height="11"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+      </span>
+    </div>
+
+    <span class="chip c1">Straight to the developer</span>
+    <span class="chip c2">Plain-English answers</span>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-chat3d]').forEach((scene) => {
+    const pairs = JSON.parse(scene.dataset.pairs || '[]') as { q: string; a: string }[];
+    const q = scene.querySelector<HTMLElement>('[data-q]');
+    const a = scene.querySelector<HTMLElement>('[data-a]');
+    const loop = scene.querySelector<HTMLElement>('[data-chat-q]');
+    let i = 0;
+
+    // Each loop of the animation brings in the next question.
+    loop?.addEventListener('animationiteration', () => {
+      i = (i + 1) % pairs.length;
+      if (q) q.textContent = pairs[i].q;
+      if (a) a.textContent = pairs[i].a;
+    });
+
+    // Lean toward the cursor.
+    if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let frame = 0;
+      window.addEventListener('pointermove', (e) => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          const r = scene.getBoundingClientRect();
+          const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / r.width));
+          const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / r.height));
+          scene.style.setProperty('--tx', x.toFixed(3));
+          scene.style.setProperty('--ty', y.toFixed(3));
+          frame = 0;
+        });
+      });
+    }
+  });
+</script>
 
 <style>
-  .chat {
-    display: block;
+  .chat3d {
+    --tx: 0;
+    --ty: 0;
+    --loop: 9s;
+    position: relative;
+    margin-top: 2.5rem;
+    height: 21rem;
+    perspective: 1100px;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(16deg - var(--ty) * 6deg)) rotateY(calc(-18deg + var(--tx) * 8deg));
+    transition: transform 900ms var(--ease-out);
+  }
+
+  /* grid floor far behind, slowly sliding toward you */
+  .floor {
+    position: absolute;
+    inset: -20% -15%;
+    transform: translateZ(-120px);
+    background-image:
+      linear-gradient(rgba(61, 220, 151, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(61, 220, 151, 0.16) 1px, transparent 1px);
+    background-size: 36px 36px;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 15%, transparent 75%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 15%, transparent 75%);
+    animation: floor-slide 6s linear infinite;
+  }
+
+  @keyframes floor-slide {
+    to {
+      background-position: 0 36px;
+    }
+  }
+
+  .glow {
+    position: absolute;
+    width: 60%;
+    height: 60%;
+    left: 30%;
+    top: 30%;
+    transform: translateZ(-60px);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(61, 220, 151, 0.22), rgba(88, 120, 255, 0.1) 60%, transparent);
+    filter: blur(20px);
+    animation: glow-breathe 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow-breathe {
+    to {
+      opacity: 0.5;
+      scale: 1.15;
+    }
+  }
+
+  .thread {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    margin-top: 2rem;
+    height: 100%;
+    transform: translateZ(10px);
+    overflow: visible;
+  }
+
+  .thread-line {
+    fill: none;
+    stroke: rgba(61, 220, 151, 0.7);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 4 5;
+    filter: drop-shadow(0 0 3px rgba(61, 220, 151, 0.6));
+    animation: thread-flow 1.2s linear infinite;
+  }
+
+  @keyframes thread-flow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+
+  /* timed with the conversation: the line runs down from the question only as the
+     answer is about to land, reaches it as it arrives, then fades with the rest */
+  .thread {
+    clip-path: inset(0 0 100% 0);
+    animation: thread-reveal var(--loop) var(--ease-out) infinite;
+  }
+
+  @keyframes thread-reveal {
+    0%,
+    36% {
+      clip-path: inset(0 0 100% 0);
+      opacity: 1;
+    }
+    47%,
+    88% {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+    96%,
+    100% {
+      clip-path: inset(0 0 0 0);
+      opacity: 0;
+    }
+  }
+
+  .card {
+    position: absolute;
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      0 30px 60px -25px rgba(0, 0, 0, 0.9);
+  }
+
+  .card p {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .q {
+    left: 0;
+    top: 6%;
+    width: 68%;
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line-strong);
+    background: rgba(21, 24, 29, 0.92);
+    transform: translateZ(30px);
+    font-size: 0.95rem;
+    font-weight: 600;
+    animation: q-in var(--loop) var(--ease-out) infinite;
   }
 
   .avatar {
-    fill: var(--bg-panel);
-    stroke: var(--line-strong);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
   }
 
-  .avatar-icon {
+  .avatar path {
+    fill: none;
     stroke: var(--text-faint);
-    stroke-width: 1.4;
+    stroke-width: 1.6;
     stroke-linecap: round;
   }
 
-  .bubble-q {
-    fill: var(--bg-panel);
-    stroke: var(--line-strong);
+  .typing {
+    left: 34%;
+    top: 40%;
+    display: flex;
+    gap: 6px;
+    padding: 0.7rem 0.95rem;
+    border: 1px solid rgba(61, 220, 151, 0.45);
+    background: rgba(61, 220, 151, 0.08);
+    transform: translateZ(55px);
+    animation: typing-in var(--loop) var(--ease-out) infinite;
   }
 
-  .line {
-    fill: var(--line-strong);
+  .typing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dot 1s ease-in-out infinite;
   }
 
-  .bubble-t {
-    fill: rgba(61, 220, 151, 0.08);
-    stroke: rgba(61, 220, 151, 0.45);
-  }
-
-  .tdot {
-    fill: var(--accent);
-    animation: typing-dot 1s ease-in-out infinite;
-  }
-
-  .d2 {
+  .typing i:nth-child(2) {
     animation-delay: 0.15s;
   }
 
-  .d3 {
+  .typing i:nth-child(3) {
     animation-delay: 0.3s;
   }
 
-  @keyframes typing-dot {
-    0%,
-    60%,
-    100% {
-      translate: 0 0;
-      opacity: 0.5;
-    }
+  @keyframes dot {
     30% {
       translate: 0 -4px;
       opacity: 1;
     }
+    0%,
+    60%,
+    100% {
+      opacity: 0.45;
+    }
   }
 
-  .bubble-a {
-    fill: rgba(61, 220, 151, 0.07);
-    stroke: rgba(61, 220, 151, 0.5);
+  .a {
+    right: 0;
+    top: 46%;
+    width: 72%;
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.9rem 1.1rem 1rem;
+    border: 1px solid rgba(61, 220, 151, 0.5);
+    background: linear-gradient(160deg, rgba(20, 46, 36, 0.95), rgba(13, 22, 19, 0.95));
+    transform: translateZ(80px);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      0 40px 80px -30px rgba(0, 0, 0, 0.9),
+      0 0 50px -18px rgba(61, 220, 151, 0.55);
+    animation: a-in var(--loop) var(--ease-out) infinite;
   }
 
-  .aline {
-    fill: rgba(236, 238, 241, 0.75);
-    transform-box: fill-box;
-    transform-origin: left center;
-    animation: write 8s var(--ease-out) infinite;
+  .a-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
-  .l2 {
-    animation-delay: 0.25s;
+  .a-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
   }
 
-  .l3 {
-    animation-delay: 0.5s;
-  }
-
-  .l4 {
-    animation-delay: 0.75s;
+  /* answer text writes itself out left to right */
+  .a p {
+    color: var(--text);
+    font-size: 0.92rem;
+    animation: write var(--loop) var(--ease-out) infinite;
   }
 
   @keyframes write {
     0%,
-    48% {
-      scale: 0 1;
+    46% {
+      clip-path: inset(0 100% 0 0);
     }
-    58%,
+    62%,
     100% {
-      scale: 1 1;
+      clip-path: inset(0 0 0 0);
     }
   }
 
   .seen {
-    fill: var(--accent);
+    position: absolute;
+    right: -9px;
+    bottom: -9px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px rgba(61, 220, 151, 0.6);
+    animation: seen-pop var(--loop) var(--ease-out) infinite;
   }
 
-  .seen-check {
+  .seen path {
+    fill: none;
     stroke: var(--accent-ink);
-    stroke-width: 1.8;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .q {
-    animation: q 8s var(--ease-out) infinite;
+  .chip {
+    position: absolute;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(12, 14, 17, 0.85);
+    color: var(--text-soft);
+    font-size: 0.72rem;
+    white-space: nowrap;
   }
 
-  .typing {
-    animation: typing 8s var(--ease-out) infinite;
+  .c1 {
+    right: 4%;
+    top: 0;
+    transform: translateZ(110px);
+    animation: bob 6s ease-in-out infinite alternate;
   }
 
-  .a {
-    animation: a 8s var(--ease-out) infinite;
+  .c2 {
+    left: 4%;
+    bottom: 4%;
+    transform: translateZ(100px);
+    animation: bob 7s ease-in-out -3s infinite alternate;
   }
 
-  @keyframes q {
+  @keyframes bob {
+    to {
+      translate: 0 -10px;
+    }
+  }
+
+  /* one conversation per loop */
+  @keyframes q-in {
     0% {
       opacity: 0;
-      translate: 0 10px;
+      translate: -20px 0;
     }
-    8%,
+    7%,
     90% {
       opacity: 1;
       translate: 0 0;
     }
     100% {
       opacity: 0;
+      translate: 0 -10px;
     }
   }
 
-  @keyframes typing {
+  @keyframes typing-in {
     0%,
-    14% {
+    12% {
       opacity: 0;
+      scale: 0.8;
     }
-    18%,
+    17%,
+    38% {
+      opacity: 1;
+      scale: 1;
+    }
+    43%,
+    100% {
+      opacity: 0;
+      scale: 0.8;
+    }
+  }
+
+  @keyframes a-in {
+    0%,
     40% {
-      opacity: 1;
-    }
-    44%,
-    100% {
       opacity: 0;
+      translate: 0 18px;
     }
-  }
-
-  @keyframes a {
-    0%,
-    42% {
-      opacity: 0;
-      translate: 0 10px;
-    }
-    48%,
+    47%,
     90% {
       opacity: 1;
       translate: 0 0;
     }
     100% {
       opacity: 0;
+      translate: 0 -10px;
+    }
+  }
+
+  @keyframes seen-pop {
+    0%,
+    62% {
+      scale: 0;
+    }
+    68%,
+    100% {
+      scale: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .stage {
+      transition: none;
+    }
+
+    .floor,
+    .glow,
+    .thread-line,
+    .thread,
     .q,
     .a,
-    .typing,
-    .tdot,
-    .aline {
+    .a p,
+    .seen,
+    .chip,
+    .typing i {
       animation: none;
     }
 
     .typing {
-      opacity: 0;
+      display: none;
+    }
+
+    .thread {
+      clip-path: none;
     }
   }
 
   @media (max-width: 960px) {
-    .chat {
+    .chat3d {
       display: none;
     }
   }
