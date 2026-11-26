@@ -31,6 +31,8 @@
 }
 
 html {
+  /* dark behind the page too, so overscroll on phones never flashes another colour */
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;

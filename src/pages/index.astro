@@ -871,9 +871,29 @@ const steps = [
     position: sticky;
     top: 0;
     z-index: 50;
+    /* clear the phone's status bar / notch when the page runs edge to edge */
+    padding-top: env(safe-area-inset-top);
     background: rgba(10, 11, 13, 0.86);
     backdrop-filter: saturate(140%) blur(12px);
     border-bottom: 1px solid var(--line);
+  }
+
+  /* solid fill above the bar, so the page never shows through up there
+     (status bar area, and the bounce when you pull past the top on iPhone) */
+  .top::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 100vh;
+    background: var(--bg);
+  }
+
+  @media (max-width: 720px) {
+    .top {
+      background: rgba(10, 11, 13, 0.97);
+    }
   }
 
   .top-inner {
