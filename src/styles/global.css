@@ -110,6 +110,23 @@ a {
   white-space: nowrap;
 }
 
+/* ---------- heading highlights ----------
+   Key words in section headings pick up the brand gradient.
+   hl-warn is the coral version for the problem section. */
+.hl {
+  background: linear-gradient(100deg, #7cf0bf, var(--accent) 45%, #5fb8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* keep descenders and the gradient from clipping on the last letter */
+  padding-right: 0.04em;
+  padding-bottom: 0.06em;
+}
+
+.hl-warn {
+  background-image: linear-gradient(100deg, #ffb199, var(--danger) 50%, #f5b94a);
+}
+
 /* ---------- buttons ----------
    Primary actions glow mint and breathe; the ghost button glows on hover. */
 .btn {

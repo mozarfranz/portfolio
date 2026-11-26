@@ -12,6 +12,7 @@ import SamplePreview from '../components/SamplePreview.astro';
 import { existsSync } from 'node:fs';
 import { about, alerts, approach, careMonth, careStatus, faqs, stats, usps } from '../data/about';
 import AlertItem from '../components/AlertItem.astro';
+import CtaBand from '../components/CtaBand.astro';
 
 /** How many alerts the Problem feed shows at once. */
 const FEED_SIZE = 5;
@@ -171,6 +172,15 @@ const schema = {
       description,
       url: `${siteUrl}/`,
       email: `mailto:${site.email}`,
+      telephone: site.whatsapp.replace(/\s/g, ''),
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        email: site.email,
+        telephone: site.whatsapp.replace(/\s/g, ''),
+        url: site.whatsappUrl,
+        availableLanguage: 'en',
+      },
       logo: { '@type': 'ImageObject', url: `${siteUrl}/icon-512.png`, width: 512, height: 512 },
       image: `${siteUrl}${site.ogImage}`,
       founder: { '@id': `${siteUrl}/#person` },
@@ -210,7 +220,7 @@ const howSteps = [
   {
     when: 'Day one',
     title: 'Tell me what you need',
-    detail: 'Fill in the short form or send an email. A few lines about your business is enough to start.',
+    detail: 'Fill in the short form, send an email or message me on WhatsApp. A few lines about your business is enough.',
     icon: 'message-square-text',
     c: 'violet',
     a: 2,
@@ -242,8 +252,8 @@ const howSteps = [
 ];
 
 const steps = [
-  { title: 'Tell me what you need', detail: 'Send the form with a rough idea of the project.' },
-  { title: 'We talk it through', detail: 'A short call or a few emails about scope and timing.' },
+  { title: 'Tell me what you need', detail: 'Send the form or a WhatsApp message with a rough idea of the project.' },
+  { title: 'We talk it through', detail: 'A short call, a few emails or WhatsApp messages about scope and timing.' },
   { title: 'Quote, then build', detail: 'You get a quote for the work. Once you agree, I build it and keep you updated.' },
 ];
 ---
@@ -371,7 +381,7 @@ const steps = [
     <section class="problem" id="problem" aria-labelledby="problem-title">
       <div class="wrap problem-inner">
         <div class="problem-copy" data-reveal>
-          <h2 id="problem-title">Sound familiar?</h2>
+          <h2 id="problem-title">Sound <span class="hl hl-warn">familiar?</span></h2>
           <p class="problem-lede">
             Updates, renewals, warnings, and a customer telling you the form doesn't work. If your site runs on
             WordPress or a page builder, running it can feel like a second job.
@@ -415,7 +425,7 @@ const steps = [
       <div class="band-dots grid-dots" aria-hidden="true"></div>
       <div class="wrap solution-inner">
         <div class="solution-copy" data-reveal>
-          <h2 id="solution-title">This is what "handled" looks like.</h2>
+          <h2 id="solution-title">This is what <span class="hl">"handled"</span> looks like.</h2>
           <p class="solution-lede">
             Your site is built on modern tools with far fewer moving parts, then I look after it every month. No
             update notices, no plugin renewals, no surprises. Here's a typical month.
@@ -492,7 +502,7 @@ const steps = [
     <section class="work-section" id="work" aria-labelledby="work-title">
       <div class="wrap">
         <div class="section-head is-split" data-reveal>
-          <h2 id="work-title">Selected work</h2>
+          <h2 id="work-title">Selected <span class="hl">work</span></h2>
           <div class="head-side">
             <p class="head-stat"><strong>{stats.built}</strong> websites built</p>
             <p class="note">{hasSamples ? 'Sample projects shown. Real client sites go here.' : 'Live sites, freelance and agency. Agency projects are marked.'}</p>
@@ -568,7 +578,7 @@ const steps = [
         <div class="care" data-reveal data-spot>
           <div class="care-copy">
             <span class="care-icon"><Icon name="shield-check" size={22} stroke={1.5} /></span>
-            <h3>Already looking after {stats.managed} websites</h3>
+            <h3>Already looking after <span class="hl">{stats.managed} websites</span></h3>
             <p>
               I run regular checks and maintenance for business sites, including these travel and property businesses
               in the US: security checks, malware and spam clean-ups, updates and fixes, with a backup before every
@@ -594,7 +604,7 @@ const steps = [
       <div class="wrap">
         <div class="section-head is-center" data-reveal>
           <span class="eyebrow">Services</span>
-          <h2 id="services-title">Everything your website needs</h2>
+          <h2 id="services-title">Everything your <span class="hl">website needs</span></h2>
           <p class="note">One person, fixed prices, agreed before any work starts.</p>
         </div>
         <div class="platforms" data-reveal>
@@ -631,6 +641,14 @@ const steps = [
             ))
           }
         </div>
+        <CtaBand
+          variant="card"
+          inline
+          title="Not sure which one"
+          accent="you need?"
+          text="Tell me where your website is at today and I'll recommend the right option, with one fixed price before any work starts."
+          points={['Plain-English advice', 'One fixed price', 'You own everything']}
+        />
       </div>
     </section>
 
@@ -638,7 +656,7 @@ const steps = [
       <div class="wrap">
         <div class="section-head is-center" data-reveal>
           <span class="eyebrow">How it works</span>
-          <h2 id="how-title">From first message to live site</h2>
+          <h2 id="how-title">From first message to <span class="hl">live site</span></h2>
           <p class="note">Four simple steps. You stay in the loop, I do the work.</p>
         </div>
         <div class="how-wrap" data-reveal>
@@ -718,7 +736,7 @@ const steps = [
         </figure>
 
         <div class="about-copy" data-reveal style="--d:1">
-          <h2 id="about-title">Hi, I'm {site.name}.</h2>
+          <h2 id="about-title">Hi, I'm <span class="hl">{site.name}</span>.</h2>
           <div class="about-text">
             {about.intro.map((p) => <p>{p}</p>)}
           </div>
@@ -747,7 +765,7 @@ const steps = [
       <div class="wrap">
         <div class="section-head is-center" data-reveal>
           <span class="eyebrow">Why me</span>
-          <h2 id="approach-title">Why business owners work with me</h2>
+          <h2 id="approach-title">Why business owners <span class="hl">work with me</span></h2>
           <p class="note">The same way of working on every project, big or small.</p>
         </div>
         <ul class="approach-grid" data-spot>
@@ -771,12 +789,19 @@ const steps = [
       </div>
     </section>
 
+    <CtaBand
+      variant="wide"
+      title="Ready to stop worrying about"
+      accent="your website?"
+      text="Hand it over. I'll build it, host it and keep it running, and you get back to your business."
+    />
+
     <section class="faq band-raised" id="faq" aria-labelledby="faq-title">
       <div class="band-dots grid-dots" aria-hidden="true"></div>
       <div class="wrap faq-inner">
         <div class="faq-head" data-reveal>
-          <h2 id="faq-title">Questions people ask</h2>
-          <p class="note">Something else on your mind? Ask it in the form below.</p>
+          <h2 id="faq-title">Questions <span class="hl">people ask</span></h2>
+          <p class="note">Something else on your mind? Ask it in the form below or on WhatsApp.</p>
           <ChatGraphic items={faqs} />
         </div>
         <div class="faq-list" data-reveal style="--d:1">
@@ -808,7 +833,14 @@ const steps = [
               <h2 id="contact-title">
                 Let's build your <span class="mark">next site</span>.
               </h2>
-              <p>Tell me about your project. A few lines is enough, and I'll reply by email with questions or a quote.</p>
+              <p>Tell me about your project. A few lines is enough, and I'll reply with questions or a quote.</p>
+              <p class="contact-direct">
+                Prefer to chat?
+                <a href={site.whatsappUrl} target="_blank" rel="noopener">
+                  <Icon set="brand" name="whatsapp" size={15} /> WhatsApp {site.whatsapp}
+                  <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+              </p>
               <ol class="steps" id="process" aria-label="How it works">
                 {
                   steps.map((s) => (
@@ -830,9 +862,70 @@ const steps = [
   </main>
 
   <footer class="foot">
-    <div class="wrap foot-inner">
-      <span class="foot-brand"><Logo icon size={22} />&copy; {new Date().getFullYear()} {site.name}</span>
-      <span>WordPress &amp; Shopify development</span>
+    <div class="wrap foot-top">
+      <div class="foot-about">
+        <a class="brand" href="/" aria-label={`${site.name}, home`}><Logo /></a>
+        <p>Websites for small businesses, built, hosted and looked after by one person. Fixed price, live in 2–3 weeks.</p>
+        <p class="foot-where">
+          <Icon name="map-pin" size={14} /> Based in the Philippines, working with businesses worldwide
+        </p>
+        <a class="btn btn-primary" href="#contact">
+          Get a quote
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" />
+          </svg>
+        </a>
+      </div>
+
+      <nav class="foot-col" aria-label="Services">
+        <h2>Services</h2>
+        <ul>
+          {offers.map((o) => <li><a href="#services">{o.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="Explore">
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="foot-col">
+        <h2>Get in touch</h2>
+        <ul>
+          <li>
+            <a class="foot-mail" href={`mailto:${site.email}`}><Icon name="mail" size={15} /> {site.email}</a>
+          </li>
+          <li>
+            <a class="foot-mail" href={site.whatsappUrl} target="_blank" rel="noopener">
+              <Icon set="brand" name="whatsapp" size={15} /> {site.whatsapp}
+              <span class="visually-hidden">(WhatsApp, opens in a new tab)</span>
+            </a>
+          </li>
+          <li><span class="foot-note">Email or WhatsApp, whichever is easier. I usually reply with a few questions or a quote.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap foot-bottom">
+      <span>&copy; {new Date().getFullYear()} {site.name}. All rights reserved.</span>
+      <a class="foot-top-link" href="#">
+        Back to top
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+          <path d="M8 13V3M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+      </a>
+    </div>
+
+    <!-- giant wordmark across the bottom, barely there; a soft light follows the cursor over it -->
+    <div class="foot-giant" aria-hidden="true" data-spot>
+      <span class="fg-base">franzmozar.</span>
+      <span class="fg-glow">franzmozar.</span>
     </div>
   </footer>
 </Base>
@@ -3965,25 +4058,244 @@ const steps = [
   .foot {
     position: relative;
     z-index: 2;
+    overflow: hidden;
     border-top: 1px solid var(--line);
-    background: var(--bg);
+    background:
+      radial-gradient(70% 60% at 50% 100%, rgba(61, 220, 151, 0.07), transparent 70%),
+      var(--bg);
   }
 
-  .foot-brand {
+  .foot-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3.5rem);
+    padding-block: clamp(3.5rem, 7vw, 5rem) clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .foot-about {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 24rem;
+  }
+
+  .foot-about p {
+    color: var(--text-soft);
+    font-size: 0.95rem;
+  }
+
+  .foot-about .foot-where {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.45rem;
+    color: var(--text-faint);
+    font-size: 0.88rem;
   }
 
-  .foot-inner {
+  .foot-where :global(.icon) {
+    flex: none;
+    color: var(--accent);
+  }
+
+  .foot-about .btn {
+    margin-top: 0.4rem;
+  }
+
+  /* footer columns are <nav>s: undo the header's nav layout (auto margin,
+     phone scroller with negative margins and padding) */
+  .foot nav.foot-col {
+    order: 0;
+    flex-basis: auto;
+    margin: 0;
+    overflow: visible;
+    border-top: 0;
+  }
+
+  .foot nav.foot-col ul {
+    width: auto;
+    padding: 0;
+    gap: 0.7rem;
+  }
+
+  .foot nav.foot-col a {
+    font-size: 0.94rem;
+  }
+
+  .foot-col h2 {
+    margin-bottom: 1rem;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .foot-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .foot-col a {
+    color: var(--text-faint);
+    font-size: 0.94rem;
+    text-decoration: none;
+    transition: color 200ms var(--ease-out);
+  }
+
+  .foot-col a:hover,
+  .foot-col a:focus-visible {
+    color: var(--accent);
+  }
+
+  .foot-mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text) !important;
+    font-weight: 600;
+  }
+
+  .foot-mail:hover {
+    color: var(--accent) !important;
+  }
+
+  /* "Prefer to chat? WhatsApp …" under the contact intro */
+  .contact-direct {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    color: var(--text-faint);
+    font-size: 0.95rem;
+  }
+
+  .contact-direct a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(61, 220, 151, 0.35);
+    border-radius: 999px;
+    background: rgba(61, 220, 151, 0.07);
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background 250ms var(--ease-out),
+      border-color 250ms var(--ease-out);
+  }
+
+  .contact-direct a:hover {
+    background: rgba(61, 220, 151, 0.14);
+    border-color: rgba(61, 220, 151, 0.6);
+  }
+
+  .foot-note {
+    color: var(--text-faint);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .foot-bottom {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    padding-block: 1.75rem;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--line);
     color: var(--text-faint);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
+
+  .foot-top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-faint);
+    text-decoration: none;
+    transition: color 200ms var(--ease-out);
+  }
+
+  .foot-top-link:hover {
+    color: var(--accent);
+  }
+
+  .foot-top-link svg {
+    transition: translate 300ms var(--ease-out);
+  }
+
+  .foot-top-link:hover svg {
+    translate: 0 -2px;
+  }
+
+  /* giant "franzmozar." wordmark: full width, faint, sliced by the page edge */
+  .foot-giant {
+    position: relative;
+    margin-top: clamp(0.5rem, 2vw, 1.5rem);
+    height: 12.2vw;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: auto;
+  }
+
+  .foot-giant span {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    translate: -50% 0;
+    white-space: nowrap;
+    /* sized so "franzmozar." spans the full width with a little room either side */
+    font-size: 17.2vw;
+    font-weight: 800;
+    font-stretch: 108%;
+    letter-spacing: -0.055em;
+    line-height: 0.86;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* faint letters, always there */
+  .fg-base {
+    background: linear-gradient(180deg, rgba(236, 238, 241, 0.13), rgba(236, 238, 241, 0.02) 85%);
+  }
+
+  /* mint light that follows the cursor; only while you're over the wordmark */
+  .fg-glow {
+    background: radial-gradient(28vw circle at var(--mx, 50%) var(--my, 40%), rgba(124, 240, 191, 0.34), transparent 70%);
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out);
+  }
+
+  .foot-giant:hover .fg-glow {
+    opacity: 1;
+  }
+
+  @media (max-width: 960px) {
+    .foot-top {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .foot-about {
+      grid-column: 1 / -1;
+      max-width: 30rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .foot-top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .foot-col:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
 
   /* ---------- more projects and care ---------- */
   /* one solid backing so the page grid lines pass behind the list and panel */

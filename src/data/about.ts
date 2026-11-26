@@ -5,7 +5,7 @@ export const about = {
   photo: '/about/me.webp',
   intro: [
     'I help small businesses get a website that brings in customers, then I look after it, so you can get back to running your business.',
-    "Building websites has always been my passion, and every project gets my full attention. You deal with me directly from the first email to launch and long after: no account managers, no hand-offs, no surprises.",
+    "Building websites has always been my passion, and every project gets my full attention. You deal with me directly, by email or WhatsApp, from the first message to launch and long after: no account managers, no hand-offs, no surprises.",
   ],
   facts: [
     { label: 'Based in', value: 'Philippines', icon: 'map-pin' },
@@ -113,7 +113,7 @@ export const approach = [
 export const faqs = [
   {
     q: 'Do you work with businesses outside your country?',
-    a: 'Yes. I work remotely with clients anywhere. We keep in touch by email and calls at times that suit both time zones.',
+    a: 'Yes. I work remotely with clients anywhere. We keep in touch by email, WhatsApp and calls at times that suit both time zones.',
   },
   {
     q: 'What do I need to do?',
@@ -121,7 +121,7 @@ export const faqs = [
   },
   {
     q: 'How does pricing work?',
-    a: 'Every website is a fixed price, quoted after a short chat about what you need, so there are no surprises. The care plan is a simple monthly fee. Send the form with a rough idea and I will reply with a quote.',
+    a: 'Every website is a fixed price, quoted after a short chat about what you need, so there are no surprises. The care plan is a simple monthly fee. Send the form or a WhatsApp message with a rough idea and I will reply with a quote.',
   },
   {
     q: "What's included in the care plan?",
@@ -133,6 +133,6 @@ export const faqs = [
   },
   {
     q: 'Will I be able to update the site myself?',
-    a: "If you want to, yes: you'll be able to edit pages and posts, and I'll show you how. If you'd rather not, send me the change and I'll make it for you.",
+    a: "If you want to, yes: you'll be able to edit pages and posts, and I'll show you how. If you'd rather not, send me the change by email or WhatsApp and I'll make it for you.",
   },
 ];
